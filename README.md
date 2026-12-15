@@ -48,7 +48,7 @@ node scripts/production-gate.mjs
 ## 브랜드 자산
 - `assets/dapanda-logo.svg`: 남색 워드마크와 청록색 쇼핑백 심볼을 조합한 기본 로고
 - `assets/dapanda-symbol.svg`: 헤더 및 파비콘용 심볼. 손잡이와 미소 형태의 곡선으로 공급자와 소비자의 연결을 표현
-- 운영사: **(주)대현산업 플랫폼사업부**. 이전 아시아홀딩스 로고/시연 페이지는 과거 자산으로 보관하며 현재 홈 화면에는 표시하지 않음
+- 운영사: **(주)포시즌프로방스**. 이전 아시아홀딩스 로고/시연 페이지는 과거 자산으로 보관하며 현재 홈 화면에는 표시하지 않음
 - 변경 전 로컬 체험 데이터와 테마 유지를 위해 내부 저장 키 및 저장소 이름은 유지
 
 브랜드 메시지: 공급자에게는 신속한 재고 판매를, 소비자에게는 좋은 상품을 합리적인 가격에 만나는 기회를 제공하는 온라인 판매 플랫폼입니다.
@@ -73,10 +73,11 @@ node scripts/production-gate.mjs
 - 재현: `ffmpeg -c:v libvpx-vp9 -ss 2 -i assets/video/dapanda-energy-alpha.webm -t 6 -vf 'crop=1280:520:0:100,scale=640:260' -an -c:v libvpx-vp9 -pix_fmt yuva420p -b:v 0 -crf 30 -auto-alt-ref 0 assets/video/dapanda-header-alpha.webm`
 
 ### 운영사 공개 정보 (사용자 제공)
-- 법인: (주)대현산업 / 운영 부서: 플랫폼사업부
-- 사업자등록번호: 363-81-03552
-- 플랫폼사업부 주소: 서울 강동구 동남로 885, 2층
-- 대표전화: 1800-6558
+- 법인: (주)포시즌프로방스
+- 사업자등록번호: 138-81-50880
+- 대표이사: 박희갑
+- 본사: 서울 서초구 반포대로18길 56, 11층 4호
+- 온라인사업부: 서울 강동구 동남로 885, 2층
 
 ### 서체
 - 제목/상품명/상세 제목: Maru Buri SemiBold 600 (NAVER). 본문/가격/버튼/푸터: Pretendard Variable (orioncactus, v1.3.9).
