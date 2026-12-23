@@ -4,6 +4,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test:operations": "node --test tests/operations/*.test.mjs",
+    "test:preops": "node --test tests/amart.test.mjs tests/arirang.test.mjs tests/arirang-images.test.mjs tests/specialty-market.test.mjs",
     "check": "node scripts/production-gate.mjs && node scripts/arkaon-learning-check.mjs",
     "test:live": "node --test tests/live/*.test.mjs"
   },

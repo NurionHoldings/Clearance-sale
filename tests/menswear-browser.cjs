@@ -28,7 +28,7 @@ const projectRoot=path.resolve(__dirname,'..');
   }
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   if(width===320||width===1440)await page.screenshot({path:path.join(os.tmpdir(),'dapanda-hierarchy-'+width+'.png')});
-  await page.getByRole('link',{name:'전체 상품 예시 보기 ↗'}).click();await page.waitForFunction(()=>document.querySelectorAll('#menswear .mw-card').length===6);
+  await page.getByRole('link',{name:'전체 카탈로그 상품 보기 ↗'}).click();await page.waitForFunction(()=>document.querySelectorAll('#menswear .mw-card').length===6);
   await page.locator('#menswear [data-taxonomy-level=middle][data-taxonomy-id=shirts]').click();await page.locator('#menswear [data-taxonomy-id=oxford]').click();await page.waitForFunction(()=>document.querySelectorAll('#menswear .mw-card').length===1);assert((await page.locator('#menswear .mw-card h3').innerText()).includes('셔츠'));
   await page.locator('#mwReset').click();await page.waitForFunction(()=>document.querySelectorAll('#menswear .mw-card').length===6);
   await page.locator('#mwFilterForm [name=price]').selectOption('under30');await page.waitForFunction(()=>document.querySelectorAll('#menswear .mw-card').length===2);
@@ -36,7 +36,7 @@ const projectRoot=path.resolve(__dirname,'..');
   await page.locator('#menswear .mw-card h3 a').first().click();await page.locator('#menswearDetail').waitFor({state:'visible'});assert((await page.locator('#menswearDetail h1').innerText()).includes('셔츠'));
   await page.locator('[data-size="100"]').click();assert.equal(await page.locator('[data-size="100"]').getAttribute('aria-pressed'),'true');await page.locator('.mw-detail-actions [data-save]').click();assert.equal(await page.locator('.mw-detail-actions [data-save]').getAttribute('aria-pressed'),'true');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));if(width===320||width===1440)await page.screenshot({path:path.join(os.tmpdir(),'dapanda-menswear-detail-'+width+'.png')});
-  await page.getByRole('link',{name:'상품 예시 목록으로',exact:true}).click();await page.locator('#menswear').waitFor({state:'visible'});assert.equal(await page.locator('#menswear .mw-card').count(),2);assert.equal(await page.locator('#mwFilterForm [name=price]').inputValue(),'under30');
+  await page.getByRole('link',{name:'카탈로그 상품 목록으로',exact:true}).click();await page.locator('#menswear').waitFor({state:'visible'});assert.equal(await page.locator('#menswear .mw-card').count(),2);assert.equal(await page.locator('#mwFilterForm [name=price]').inputValue(),'under30');
   await page.reload();assert.equal(await page.locator('#menswear .mw-card [data-save="p-men-shirt"]').getAttribute('aria-pressed'),'true');
   await page.locator('#mwReset').click();await page.waitForFunction(()=>document.querySelectorAll('#menswear .mw-card').length===6);await page.locator('#mwFilterForm [name=stock]').check();await page.waitForFunction(()=>document.querySelectorAll('#menswear .mw-card').length===5);
   await page.locator('#themeBtn').click();assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

@@ -20,7 +20,7 @@ jobs:
       - name: Block live-trade UI and invalid catalog
         run: node scripts/production-gate.mjs
       - name: Verify menswear filters and inventory invariants
-        run: node --test tests/menswear-data.test.mjs tests/taxonomy.test.mjs tests/capacity.test.mjs tests/arirang.test.mjs tests/arirang-images.test.mjs tests/navigation.test.mjs
+        run: node --test tests/menswear-data.test.mjs tests/taxonomy.test.mjs tests/capacity.test.mjs tests/arirang.test.mjs tests/arirang-images.test.mjs tests/navigation.test.mjs tests/amart.test.mjs tests/specialty-market.test.mjs
       - name: Validate Arkaon lessons and image provenance
         run: node scripts/arkaon-learning-check.mjs
       - name: Check browser module syntax
@@ -29,16 +29,27 @@ jobs:
           node --check js/product-drafts.js
           node --check js/menswear-page.js
           node --check js/arirang-page.js
+          node --check js/checkout.mjs
+          node --check js/catalog-stock.mjs
+          node --check js/amart-ops.js
+          node --check js/specialty-page.mjs
+          node --check js/academy-page.mjs
+          node --check js/hall-chrome.mjs
+          node --check js/specialty-ops.js
           node --check js/home-ui.js
           node --check js/navigation.mjs
           node --check js/showcase.js
           node --check js/background-music.js
           node --check js/live.js
-      - name: Reject production release flag
+      - name: Allow pre-payment public release checks
         env:
           CLEARANCE_PRODUCTION_RELEASE: '1'
+        run: node scripts/production-gate.mjs
+      - name: Reject paid checkout release flag
+        env:
+          CLEARANCE_PAID_RELEASE: '1'
         run: |
           if node scripts/production-gate.mjs; then
-            echo "Production release must fail while commerce is unimplemented"
+            echo "Paid checkout release must fail until payment-provider evidence exists"
             exit 1
           fi

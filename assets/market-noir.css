@@ -89,7 +89,7 @@
 :root[data-skin="noir"][data-appearance] :where(.mw-detail-summary h1,.mw-page-heading h1){font-family:var(--font-body);font-weight:700}
 :root[data-skin="noir"][data-appearance] .mw-save{background:#161612dd;border-color:#625942;color:#ebd291}
 :root[data-skin="noir"][data-appearance] #arirang{--ar-paper:var(--noir-surface);--ar-ink:var(--noir-ink);--ar-muted:var(--noir-muted);--ar-line:var(--noir-line);--ar-green:var(--noir-gold);background:var(--noir-bg);border-color:var(--noir-line)}
-:root[data-skin="noir"][data-appearance] :where(.ar-hero,.ar-theme-grid>a){background:var(--noir-soft);color:var(--noir-ink)}
+:root[data-skin="noir"][data-appearance] :where(.ar-hero,.ar-theme-grid>a,.ar-strategy){background:var(--noir-soft);color:var(--noir-ink);border-color:var(--noir-line)}
 :root[data-skin="noir"][data-appearance] :where(.ar-top-actions .ar-basket-link,.ar-search,.ar-feedback,.ar-checkout-status){background:var(--noir-raised);color:var(--noir-ink);border-color:var(--noir-line)}
 :root[data-skin="noir"][data-appearance] #arirang :where(.ar-region select,.ar-region select option){background:var(--noir-surface);color:var(--noir-ink)}
 :root[data-skin="noir"][data-appearance] #arirang .ar-primary{background:var(--noir-gold);color:var(--noir-gold-ink)}

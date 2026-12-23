@@ -1,3 +1,5 @@
 node_modules/
 dist/
 .netlify/
+lab/arkaon-marketing/state/
+lab/arkaon-marketing/**/__pycache__/

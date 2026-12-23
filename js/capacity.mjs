@@ -11,7 +11,7 @@ export function applicationError(known, apps, name, replacingId = null) {
 }
 export const vendorProductCount = (rows, id) => rows.filter(p => p.sellerId === id).length;
 export function draftError(vendors, rows, draft) {
- if (!vendors.some(v => v.id === draft.sellerId)) return '승인된 체험 업체를 선택하세요.';
+ if (!vendors.some(v => v.id === draft.sellerId)) return '승인된 초안 업체를 선택하세요.';
  if (vendorProductCount(rows, draft.sellerId) >= MAX_PRODUCTS_PER_VENDOR) return '이 업체는 상품 등록 한도 50개에 도달했습니다.';
  if (!draft.title?.trim() || draft.title.length > 80) return '상품명은 1~80자로 입력하세요.';
  if (!Number.isSafeInteger(draft.price) || draft.price < 1) return '가격은 1원 이상의 정수로 입력하세요.';

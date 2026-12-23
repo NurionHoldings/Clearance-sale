@@ -19,7 +19,8 @@ export const foodProducts=[
  ['ar-juice','상큼한 오렌지 주스','1병 · 1L','drinks','juice',4900,10,'chilled','juice','상품 등록 시 확인','잠깐의 달콤함'],
  ['ar-bread','부드러운 식빵','1봉 · 400g','bakery','bread',3900,6,'ambient','bread','상품 등록 시 확인','매일의 기본'],
  ['ar-sauce','요리의 기본 토마토소스','1병 · 500mL','condiments','sauces',4900,8,'ambient','sauce','상품 등록 시 확인','매일의 기본']
-].map(([id,title,unit,middle,minor,price,stock,storage,art,origin,theme])=>({id,title,unit,categoryPath:['food',middle,minor],price,stock,storage,art,origin,theme,sellerId:'arirang-demo',sellerOfRecord:'아리랑 식품 예시 업체 (가상)',executable:false}));
+].map(([id,title,unit,middle,minor,price,stock,storage,art,origin,theme])=>({id,title,unit,categoryPath:['food',middle,minor],price,stock,storage,art,origin,theme,sellerId:'arirang-catalog',sellerOfRecord:'A마트 입점 판매자',executable:false}));
+export function foodArtKey(minor,middle){return foodProducts.find(p=>p.categoryPath[2]===minor)?.art||foodProducts.find(p=>p.categoryPath[1]===middle)?.art||'rice';}
 export const storageLabels={ambient:'실온',chilled:'냉장',frozen:'냉동'};
 export function foodState(params=new URLSearchParams()) {return {classification:categorySelection(new URLSearchParams({major:'food',middle:params.get('middle')||'',minor:params.get('minor')||''})),q:(params.get('q')||'').slice(0,80),sort:['price-asc','price-desc'].includes(params.get('sort'))?params.get('sort'):'recommend',stock:params.get('stock')==='1'};}
 export function filteredFood(state){const c=state.classification;const rows=foodProducts.filter(p=>(!c.middle||p.categoryPath[1]===c.middle)&&(!c.minor||p.categoryPath[2]===c.minor)&&(!state.stock||p.stock>0)&&(`${p.title} ${p.unit} ${p.theme}`.includes(state.q.trim())));if(state.sort==='price-asc')rows.sort((a,b)=>a.price-b.price);if(state.sort==='price-desc')rows.sort((a,b)=>b.price-a.price);return rows;}

@@ -14,9 +14,10 @@ import {
   discountPct,
   freezeOrderSnapshot,
   liabilityCopy,
-  liveListings,
   stockCopy
 } from './catalog.mjs';
+import { checkoutFormHTML, deliveryLabel, orderSummaryHTML, postJSON } from './checkout.mjs';
+import { liveCatalogListings, refreshCatalogStock, withLiveStock } from './catalog-stock.mjs';
 
 const knownVendors = menswearVendors;
 const APP_KEY = 'clearance-demo-apps';
@@ -26,7 +27,7 @@ let previousView = null;
 let lastAppliedHash = null;
 let previousMenswearProduct = null;
 let previousMenswearPath = null;
-const STATUS_LABEL = { pending: '검토 대기(체험)', approved: '승인(체험)', rejected: '반려(체험)' };
+const STATUS_LABEL = { pending: '검토 대기', approved: '승인', rejected: '반려' };
 
 let category = {major:'',middle:'',minor:''};
 let lastFocus = null;
@@ -120,7 +121,7 @@ function renderCategories() {
 function renderProducts() {
   const q = document.getElementById('query').value.trim().toLowerCase();
   if(parseHash().view==='market')updateHomeNavigation('market',category,q);
-  const items = liveListings().filter((x) => {
+  const items = liveCatalogListings().filter((x) => {
     if (!productInCategory(x, category)) return false;
     const ids=productCategoryPath(x),labels=categoryTrail({major:ids[0],middle:ids[1],minor:ids[2]}).map(c=>c.name);
     const hay = [x.title, ...labels, x.sellerOfRecord, channelLabel(x), x.region, x.condition].join(' ').toLowerCase();
@@ -130,7 +131,7 @@ function renderProducts() {
   const status = document.getElementById('resultStatus');
   const trail=categoryTrail(category);document.querySelector('.home-products-heading h2').textContent=trail.length?trail.at(-1).name+' 상품 전시':'지금 둘러볼 상품';
   root.replaceChildren();
-  status.textContent = items.length ? items.length + '건 표시 (예시 상품, 거래 없음)' : (q ? '검색 결과가 없습니다.' : '선택한 분류에 등록된 예시 상품이 없습니다.');
+  status.textContent = items.length ? items.length + '건 표시 · 주문 접수 후 결제 연결 전' : (q ? '검색 결과가 없습니다.' : '선택한 분류에 등록된 상품이 없습니다.');
   if(!items.length){const empty=document.createElement('div');empty.className='home-empty-actions';const reset=document.createElement('button');reset.type='button';reset.textContent='전체 상품 다시 보기';reset.onclick=()=>{document.getElementById('query').value='';go('market');};const seller=document.createElement('a');seller.href='#/seller';seller.textContent='입점 신청 안내';empty.append(reset,seller);root.append(empty);}
   for (const p of items) {
     const article = document.createElement('article');
@@ -142,7 +143,7 @@ function renderProducts() {
     art.dataset.productId=p.id;
     art.addEventListener('click',()=>{lastFocus=art;lastProductId=p.id;});
     art.innerHTML = catalogArt(p);
-    const sampleLabel=document.createElement('span');sampleLabel.className='home-sample-label';sampleLabel.textContent='연출 이미지 · 예시';art.append(sampleLabel);
+    const sampleLabel=document.createElement('span');sampleLabel.className='home-sample-label';sampleLabel.textContent='연출 이미지';art.append(sampleLabel);
     const detail = document.createElement('div');
     detail.className = 'details';
     const tag = document.createElement('span');
@@ -156,11 +157,11 @@ function renderProducts() {
     seller.textContent = '판매자 · ' + p.sellerOfRecord;
     const stock = document.createElement('p');
     stock.className = 'muted';
-    stock.textContent = p.condition + ' · 판매가능 ' + availableQty(p) + '개 (예시)';
+    stock.textContent = p.condition + ' · 판매가능 ' + availableQty(p) + '개';
     if (p.listPrice > p.price && p.price > 0) {
       const old = document.createElement('div');
       old.className = 'old';
-      old.textContent = '예시 기준가 ' + won(p.listPrice);
+      old.textContent = '기준가 ' + won(p.listPrice);
       detail.append(tag, h, seller, stock, old);
     } else {
       detail.append(tag, h, seller, stock);
@@ -179,7 +180,7 @@ function renderProducts() {
     }
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.textContent = p.subcategory === '남성복' ? '남성복 입점업체 보기' : productCategoryPath(p)[0]==='food'?'아리랑 마켓 보기':'상세 보기';
+    btn.textContent = p.subcategory === '남성복' ? '남성복 입점업체 보기' : productCategoryPath(p)[0]==='food'?'A마트 보기':'상세 보기';
     btn.addEventListener('click', () => {
       lastFocus = btn;lastProductId=p.id;
       if (p.subcategory === '남성복') location.hash = '#/menswear/clothing';
@@ -218,13 +219,28 @@ function fillDialog(p) {
   document.getElementById('productTrail').textContent = trail.map(c=>c.name).join(' › ');
   fact(dl, '상태', p.condition);
   fact(dl, '지역', p.region);
-  fact(dl, '판매가능 (예시)', String(availableQty(p))+'개');
-  fact(dl, '배송·교환 안내', '실제 상품 등록 후 판매자 조건을 안내합니다.');
+  fact(dl, '판매가능', String(availableQty(p))+'개');
+  fact(dl, '배송·교환 안내', '주문 접수 후 배송업체를 연결합니다. 결제대행사 연결 전입니다.');
   document.getElementById('productLiability').textContent = liabilityCopy(p);
   const snap = freezeOrderSnapshot(p, 1);
   document.getElementById('productSnapshot').textContent = JSON.stringify(snap, null, 2);
+  const box=document.getElementById('productCheckoutBox'), result=document.getElementById('productOrderResult');
+  result.replaceChildren();
+  if(availableQty(p)<1){box.innerHTML='<p class="notice">판매가능 수량이 없어 주문을 접수할 수 없습니다.</p>';return;}
+  box.innerHTML=checkoutFormHTML('productCheckout');
+  box.querySelector('#productCheckout').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const f=new FormData(e.target);
+    try{
+      const order=await postJSON('/commerce-api/orders',{listingId:p.id,qty:1,recipientName:f.get('recipientName'),phone:f.get('phone'),address:f.get('address'),consent:f.get('consent')==='on'});
+      result.innerHTML=orderSummaryHTML(order);
+      box.innerHTML='<p class="notice">주문을 접수했습니다. '+deliveryLabel(order.delivery)+'</p>';
+      refreshCatalogStock().then(()=>renderProducts());
+    }catch(err){result.innerHTML='<p class="notice">'+String(err.message).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</p>';}
+  });
 }
-function applyRoute() {
+async function applyRoute() {
+  await refreshCatalogStock();
   lastAppliedHash=location.hash;
   const route = parseHash();
   showView(route.view);
@@ -238,7 +254,7 @@ function applyRoute() {
     if (location.hash !== route.menswearRoute.canonical) history.replaceState(null, '', route.menswearRoute.canonical);
     if (route.view === 'menswear') renderMenswearCollection();
     else renderMenswearProduct(route.menswearId);
-    const titles = {collection:'남성복',category:'남성복 · 입점업체 선택',vendor:'남성복 · 업체별 상품',samples:'남성복 · 화면 예시',product:'남성복 · 개별 상품'};
+    const titles = {collection:'남성복',category:'남성복 · 입점업체 선택',vendor:'남성복 · 업체별 상품',samples:'남성복 · 카탈로그 상품',product:'남성복 · 개별 상품'};
     document.title = titles[route.menswearRoute.level] + ' | 다판다';
     const pagePath = route.menswearRoute.canonical.split('?')[0];
     if (previousView !== route.view || previousMenswearProduct !== route.menswearId || previousMenswearPath !== pagePath) {
@@ -260,10 +276,10 @@ function applyRoute() {
     if(action.get('browse')==='categories')document.getElementById('categories').scrollIntoView({behavior:'instant',block:'start'});
   }
   previousView = route.view; previousMenswearProduct = null; previousMenswearPath = null;
-  document.title = '다판다 | 빠른 판매, 좋은 상품, 합리적인 가격 (데모)';
-  const p = route.productId ? liveListings().find((x) => x.id === route.productId) : null;
+  document.title = '다판다 | 빠른 판매, 좋은 상품, 합리적인 가격';
+  const p = route.productId ? liveCatalogListings().find((x) => x.id === route.productId) : null;
   if (p) {
-    fillDialog(p);
+    fillDialog(withLiveStock(p));
     if (!dialog.open) dialog.showModal();
   } else {
     if (dialog.open) dialog.close();
@@ -279,7 +295,7 @@ function renderApps() {
   el.replaceChildren();
   const apps = getApps();
   if (!apps.length) {
-    el.textContent = '체험 신청 내역이 없습니다.';
+    el.textContent = '브라우저 초안 신청 내역이 없습니다.';
     return;
   }
   apps.forEach((a) => {
@@ -361,12 +377,12 @@ document.getElementById('sellerForm').addEventListener('submit', (e) => {
     statusEl.textContent = '브라우저 저장에 실패했습니다. 저장 용량을 확인하세요.';
     return;
   }
-  statusEl.textContent = '체험 신청을 브라우저에 저장했습니다. 실제 접수는 아닙니다.';
+  statusEl.textContent = '초안 신청을 이 브라우저에 저장했습니다. 계약·정산센터 접수가 아닙니다.';
   renderCapacity();
   e.target.reset();
 });
 document.getElementById('clearDemo').addEventListener('click', () => {
-  if (!confirm('이 브라우저의 체험 입점 신청과 상품 초안을 모두 지울까요?')) return;
+  if (!confirm('이 브라우저의 초안 입점 신청과 상품 초안을 모두 지울까요?')) return;
   draftManager.clear();
   localStorage.removeItem(APP_KEY);
   renderApps();
@@ -392,5 +408,4 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e)
 initializeHome();
 applyTheme(preferredTheme());
 if (!location.hash) history.replaceState(null, '', '#/market');
-render();
-applyRoute();
+refreshCatalogStock().then(()=>{render();applyRoute();});

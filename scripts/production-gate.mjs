@@ -24,12 +24,26 @@ ok(/<meta name="robots" content="index,follow">/.test(html), '공개 홈 검색 
 ok(!/noindex/.test(html), '공개 홈이 검색 차단되어 있습니다.');
 ok(html.includes('https://xn--2j1ba128v.store/'), '대표 주소가 없습니다.');
 ok(read('sitemap.xml').includes('<loc>https://xn--2j1ba128v.store/</loc>'), '공개 홈 사이트맵이 없습니다.');
-ok(robots.includes('Allow: /$') && robots.includes('Disallow: /') && robots.includes('Sitemap: https://xn--2j1ba128v.store/sitemap.xml'), '공개 홈 허용·내부 경로 차단·사이트맵 설정이 필요합니다.');
+ok(robots.includes('Allow: /$') && robots.includes('Allow: /privacy.html') && robots.includes('Allow: /terms.html') && robots.includes('Allow: /brokerage.html') && robots.includes('Disallow: /') && robots.includes('Sitemap: https://xn--2j1ba128v.store/sitemap.xml'), '공개 홈·고지 허용·내부 경로 차단·사이트맵 설정이 필요합니다.');
 ok(!/for = "\/\*"[\s\S]*?X-Robots-Tag/.test(netlify), '전체 검색 차단 헤더가 남아 있습니다.');
-for (const path of ['operations.html', 'live.html']) {
+for (const path of ['operations.html', 'live.html', 'amart-ops.html', 'specialty-ops.html']) {
   ok(netlify.includes(`for = "/${path}"`) && /noindex/.test(read(path)), `${path}: 내부 화면 검색 차단이 필요합니다.`);
 }
-ok(/시제품|데모/.test(html) && /주문·결제/.test(html), '데모 고지 문구가 약합니다.');
+ok(html.includes('href="luxury/"') && html.includes('중고명품관') && html.includes('href="return-market/"') && html.includes('반품마켓') && html.includes('href="live-academy/"') && html.includes('라이브아카데미'), '중고명품관·반품마켓·라이브아카데미 메뉴가 없습니다.');
+for (const path of ['luxury/index.html', 'return-market/index.html', 'live-academy/index.html']) {
+  const hall = read(path);
+  ok(hall.includes('id="top"') && hall.includes('입점신청') && hall.includes('id="themeBtn"') && hall.includes('class="site-footer"') && hall.includes('id="sm-detail-view"'), `${path}: 기존 메뉴와 같은 상단·상세 구성이 없습니다.`);
+}
+ok(/결제대행사 연결 전/.test(html) && /주문·결제/.test(html), '결제 연결 전 고지 문구가 없습니다.');
+ok(html.includes('privacy.html') && html.includes('terms.html') && html.includes('brokerage.html'), '개인정보처리방침·이용약관·통신판매중개 고지 링크가 없습니다.');
+for (const path of ['privacy.html', 'terms.html', 'brokerage.html']) {
+  const page = read(path);
+  ok(/\(주\)포시즌프로방스/.test(page) && /138-81-50880/.test(page) && /박희갑/.test(page), `${path}: 운영사 실명 고지가 없습니다.`);
+  ok(/결제대행사 연결 전/.test(page), `${path}: 결제 연결 전 고지가 없습니다.`);
+}
+ok(/payment_state='not_started'/.test(read('netlify/database/migrations/20261223140000_commerce_prepay.sql')), '카탈로그 주문 결제 상태 고정이 없습니다.');
+ok(/payment_state='not_started'/.test(read('netlify/database/migrations/20261223150000_specialty_prepay.sql')) && /payment_state='not_started'/.test(read('netlify/database/migrations/20261223153000_academy_prepay.sql')), '전문관·아카데미 결제 상태 고정이 없습니다.');
+ok(read('netlify/functions/commerce.mjs').includes('/commerce-api') && read('netlify/functions/amart.mjs').includes('/amart-api') && read('netlify/functions/specialty.mjs').includes('/specialty-api') && read('netlify/functions/academy.mjs').includes('/academy-api'), '주문 API 경로가 없습니다.');
 ok(/다판다/.test(html) && /다판다/.test(readme), '다판다 브랜드 표기가 없습니다.');
 ok(/www\.다판다\.store/.test(readme + html) && /www\.다판다\.shop/.test(readme + html), '등록 도메인 안내가 없습니다.');
 ok(/assets\/dapanda-symbol\.svg/.test(html), '다판다 심볼이 연결되지 않았습니다.');
@@ -56,8 +70,13 @@ ok(discountPct(200, 100) === null, '할인율 가드(역전) 실패');
 const oversell = freezeOrderSnapshot(listings.find((x) => x.id === 'p-display-microwave'), 1);
 ok(oversell.wouldOversell === true, '판매가능 0인 상품의 초과판매 감지가 실패했습니다.');
 
+if (process.env.CLEARANCE_PAID_RELEASE === '1') {
+  fail.push('결제대행사 웹훅 검증 전에는 결제완료 운영을 열 수 없습니다.');
+}
+
 if (process.env.CLEARANCE_PRODUCTION_RELEASE === '1') {
-  fail.push('운영 배포가 요청되었으나 인증, 사업자 검증, PG 웹훅, 재고 원자적 예약·차감, 정산원장, 감사로그, 실명 고지가 미구현입니다.');
+  ok(/주문 접수/.test(html) && /결제 직전/.test(html), '공개 운영 배포에는 주문 접수·결제 직전 안내가 필요합니다.');
+  ok(!/결제완료로 처리합니다/.test(html + read('privacy.html') + read('terms.html')), '결제완료 처리 문구가 있습니다.');
 }
 
 if (fail.length) {
@@ -65,4 +84,6 @@ if (fail.length) {
   for (const item of fail) console.error('- ' + item);
   process.exit(1);
 }
-console.log('production-gate PASS (demo only; production release stays blocked)');
+console.log(process.env.CLEARANCE_PRODUCTION_RELEASE === '1'
+  ? 'production-gate PASS (pre-payment public release; paid checkout stays blocked)'
+  : 'production-gate PASS (pre-payment only; paid checkout stays blocked)');

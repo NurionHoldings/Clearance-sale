@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko" data-skin="noir" data-appearance="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0b0a" id="themeColor">
+<title>라이브아카데미 | 다판다</title>
+<link rel="icon" href="../assets/dapanda-symbol.svg" type="image/svg+xml">
+<script>
+try{const saved=localStorage.getItem('clearance-theme');const theme=saved==='light'||saved==='dark'?saved:'dark';document.documentElement.dataset.appearance=theme;if(theme==='dark')document.documentElement.classList.add('dark');}catch{}
+</script>
+<link rel="stylesheet" href="../assets/typography.css">
+<link rel="stylesheet" href="../assets/responsive.css">
+<link rel="stylesheet" href="../assets/home.css">
+<link rel="stylesheet" href="../assets/market-noir.css">
+<link rel="stylesheet" href="../assets/specialty-home.css">
+<link rel="stylesheet" href="../assets/hall-chrome.css">
+<link rel="stylesheet" href="../assets/specialty-market.css">
+<script type="module" src="../js/hall-chrome.mjs"></script>
+<script type="module" src="../js/academy-page.mjs"></script>
+</head>
+<body data-academy="live">
+<a class="sm-skip" href="#catalog">과정 목록 바로가기</a>
+<header id="top">
+  <div class="brand-group">
+    <a class="brand" href="../#/market" aria-label="다판다 홈">
+      <img src="../assets/dapanda-header-still.png" width="640" height="260" alt="다판다 — 빠른 판매, 좋은 상품, 합리적인 가격 · www.다판다.shop">
+    </a>
+  </div>
+  <nav aria-label="주요 메뉴">
+    <a href="../#/market" class="store-menu">상품보기</a>
+    <a href="../#/arirang" class="store-menu">A마트</a>
+    <a href="../luxury/" class="hall-menu luxury">중고명품관</a>
+    <a href="../return-market/" class="hall-menu returns">반품마켓</a>
+    <a href="../live-academy/" class="hall-menu academy" aria-current="page">라이브아카데미</a>
+    <a href="../live.html" class="live-header-link">라이브·스튜디오</a>
+    <a href="../#/seller" class="store-menu">입점신청</a>
+    <button type="button" id="themeBtn" aria-label="화면 테마 전환" aria-pressed="true">◐<span class="theme-label"> 화면모드</span></button>
+  </nav>
+</header>
+<main>
+<div class="sm-shell">
+<div id="sm-return"></div>
+<div id="sm-list-view">
+<p class="sm-crumb"><a href="../#/market">홈</a> / 라이브아카데미</p>
+<section class="sm-hero" aria-labelledby="sm-title"><div class="sm-hero-content"><p class="sm-eyebrow">DAPANDA LIVE ACADEMY</p><h1 id="sm-title">라이브로 파는 법을<br>실습으로 익힙니다.</h1><p>라이브 진행, 방송 운영, 스튜디오 실습 과정을 안내하고 수강 접수 후 일정과 결제 예정 금액을 확인합니다.</p><div class="sm-actions"><a class="sm-btn primary" href="#catalog">과정 둘러보기</a><a class="sm-btn" href="../live.html">라이브·스튜디오</a></div></div><figure class="sm-hero-visual"><img src="../assets/photos/fashion.webp" alt="의류 연출 사진" width="640" height="640"><figcaption>연출 이미지 · 실제 수업 사진 아님</figcaption></figure></section>
+<div class="sm-status"><strong>결제 직전</strong> 공개된 과정만 표시합니다. 수강 접수 후 일정을 확인하고 결제 예정 금액을 보여 줍니다. 결제대행사 연결 전입니다.</div>
+<section class="sm-section" aria-labelledby="sm-cats"><h2 id="sm-cats">과정 구분</h2><div class="sm-cards"><button type="button" class="sm-card" data-track="host" aria-pressed="false"><figure><img src="../assets/photos/fashion.webp" alt="" loading="lazy" width="640" height="640"><small>연출 이미지</small></figure><strong>라이브 진행</strong></button><button type="button" class="sm-card" data-track="ops" aria-pressed="false"><figure><img src="../assets/photos/shirt.webp" alt="" loading="lazy" width="640" height="640"><small>연출 이미지</small></figure><strong>방송 운영</strong></button><button type="button" class="sm-card" data-track="studio" aria-pressed="false"><figure><img src="../assets/photos/appliances.webp" alt="" loading="lazy" width="640" height="640"><small>연출 이미지</small></figure><strong>스튜디오 실습</strong></button></div></section>
+<section class="sm-section" id="catalog" aria-labelledby="sm-catalog-title"><h2 id="sm-catalog-title">라이브아카데미 과정</h2><div class="sm-catalog"><div class="sm-filter"><label for="sm-track">과정 구분<select id="sm-track"><option value="all">전체</option><option value="host">라이브 진행</option><option value="ops">방송 운영</option><option value="studio">스튜디오 실습</option></select></label><button class="sm-btn" id="sm-reset" type="button">초기화</button></div><div id="sm-results" role="status" aria-live="polite"><div class="sm-results-head"><strong id="sm-count">등록 과정 0개</strong><span>공개 과정만 표시</span></div><div class="sm-empty"><strong>공개 과정</strong><p id="sm-empty">현재 등록된 공개 과정이 없습니다.</p></div><div id="sm-products" class="sm-products"></div></div></div></section>
+<section class="sm-section" id="guide"><h2>수강 진행 순서</h2><ol class="sm-steps"><li><strong>과정 선택</strong><span>공개된 과정과 남은 정원 확인</span></li><li><strong>수강 접수</strong><span>신청자 연락 정보 접수</span></li><li><strong>일정 확인</strong><span>운영자가 수업 일정 안내</span></li><li><strong>결제 직전</strong><span>결제 예정 금액 확인, 결제완료 처리 없음</span></li></ol></section>
+</div>
+<section id="sm-detail-view" hidden></section>
+</div>
+</main>
+<footer class="site-footer" aria-label="다판다 운영 및 서비스 안내">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="../#/market" aria-label="다판다 홈"><img src="../assets/dapanda-header-still.png" width="640" height="260" loading="lazy" alt="다판다"></a>
+        <p>판매자는 재고를 빠르게,<br>구매자는 좋은 상품을 알뜰하게.</p>
+        <button id="replayDapandaIntro" type="button">다판다 로고 애니메이션 다시 보기</button>
+      </div>
+      <section aria-labelledby="footerCompanyTitle">
+        <span class="footer-kicker" lang="en">PLATFORM OPERATOR</span>
+        <h2 id="footerCompanyTitle">운영 정보</h2>
+        <p class="footer-company">운영사: (주)포시즌프로방스</p>
+        <dl class="footer-business">
+          <div><dt>사업자등록번호</dt><dd>138-81-50880</dd></div>
+          <div><dt>대표이사</dt><dd>박희갑</dd></div>
+          <div><dt>본사</dt><dd><address>서울 서초구 반포대로18길 56, 11층 4호</address></dd></div>
+          <div><dt>온라인사업부</dt><dd><address>서울 강동구 동남로 885, 2층</address></dd></div>
+        </dl>
+      </section>
+      <section aria-labelledby="footerDomainTitle">
+        <span class="footer-kicker" lang="en">DAPANDA ONLINE</span>
+        <h2 id="footerDomainTitle">공식 도메인 안내</h2>
+        <div class="footer-domains">
+          <a class="footer-domain" href="https://www.다판다.store/"><small>대표 주소 ↗</small><strong>www.다판다.store</strong></a>
+          <a class="footer-domain" href="https://www.다판다.shop/"><small>추가 주소 ↗</small><strong>www.다판다.shop</strong></a>
+        </div>
+      </section>
+    </div>
+    <div class="footer-disclosure">
+      <span class="footer-badge">결제 연결 전</span>
+      <p>수강 접수와 일정 확인 후 결제 예정 금액을 확인합니다. 결제대행사 연결 전이라 결제완료로 처리하지 않습니다.</p>
+      <p><a href="../brokerage.html">통신판매중개 고지</a> · <a href="../terms.html">이용약관</a> · <a href="../privacy.html">개인정보처리방침</a></p>
+    </div>
+    <div class="footer-bottom">
+      <p>© 다판다 · 빠른 판매, 좋은 상품, 합리적인 가격</p>
+      <a href="#top">맨 위로 ↑</a>
+    </div>
+  </div>
+</footer>
+<nav class="mobile-nav" id="mobileNav" aria-label="모바일 주요 탐색">
+  <a href="../#/market" data-tab="home"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8M6 9v12h5v-7h3v7h5V9"/></svg></span><strong>홈</strong></a>
+  <a href="../#/market?browse=categories" data-tab="categories"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span><strong>카테고리</strong></a>
+  <a href="../#/market?focus=search" data-tab="search"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></span><strong>검색</strong></a>
+  <a href="../#/arirang" data-tab="food"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8-2 13h18L19 8ZM8 9V7a4 4 0 0 1 8 0v2m-8 5q4 5 8 0"/></svg></span><strong>식품</strong></a>
+  <a href="../#/arirang/cart" data-tab="cart"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l3 13h11l3-10H6M9 20h.01M18 20h.01"/></svg></span><strong>식품 장바구니</strong></a>
+</nav>
+</body></html>

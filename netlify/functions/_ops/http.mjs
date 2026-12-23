@@ -1,4 +1,6 @@
 import {OpsError,uuid,text,documentHTML} from './domain.mjs';
+import {catalogPhotoResponse} from './catalog.mjs';
+import {MAX_CATALOG_EDIT_BODY} from '../../../js/catalog-photos.mjs';
 export function actorFromUser(user){if(!user?.id)return null;return {id:String(user.id),email:String(user.email||''),verified:Boolean(user.confirmedAt),admin:Array.isArray(user.roles)&&user.roles.includes('dapanda-admin')};}
 const headers={'Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"};
 export function operationsHTTP({getActor,service,aiReview=async()=>{throw new OpsError('AI 모델 연결 전입니다. 규칙 검증 결과를 사용하세요.',503);}}){return async req=>{
@@ -15,14 +17,24 @@ export function operationsHTTP({getActor,service,aiReview=async()=>{throw new Op
   const s=service();
   if(req.method==='GET'){
    if(kind==='overview'&&path.length===1)return json(await s.overview(a));
+   if(kind==='catalog'&&path.length===1)return json(await s.listCatalog(a,u.searchParams.get('after')));
+   if(kind==='catalog'&&key&&path[2]==='photo'&&(path.length===3||path.length===4))return catalogPhotoResponse(await s.catalogPhoto(a,key,path[3]||null),headers);
+   if(kind==='admissions'&&path.length===1)return json(await s.listAdmissions(a,{type:u.searchParams.get('type'),after:u.searchParams.get('after')}));
    if(kind==='audit'&&path.length===1)return json(await s.auditChain(a));
    if(kind==='contracts'&&key&&path.length<=3){const c=await s.getContract(a,key);if(action==='document')return new Response(documentHTML(c),{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Disposition':`inline; filename="dapanda-contract-${uuid(key)}.html"`}});if(action==='archive')return new Response(JSON.stringify(c,null,2),{headers:{...headers,'Content-Type':'application/json; charset=utf-8','Content-Disposition':`attachment; filename="dapanda-contract-${uuid(key)}.json"`}});if(!action)return json(c);}
    if(kind==='evidence'&&key&&path.length===2){const e=await s.getEvidence(a,key);return new Response(new Uint8Array(e.data),{headers:{...headers,'Content-Type':e.mime,'Content-Disposition':`attachment; filename="evidence-${uuid(key)}.${e.mime==='application/pdf'?'pdf':e.mime==='image/png'?'png':'jpg'}"`}});}
   }else{
    if(kind==='ledger'&&path.length===1){const f=await req.formData();const raw=f.get('data');let v;try{v=JSON.parse(String(raw));}catch{throw new OpsError('거래 자료 형식 오류입니다.');}const file=f.get('evidence');if(!file||typeof file.arrayBuffer!=='function'||file.size>2*1024*1024)throw new OpsError('2MB 이하 증빙 파일을 첨부하세요.');return json(await s.addLedger(a,v,{name:file.name,mime:file.type,data:Buffer.from(await file.arrayBuffer())}),201);}
    if(!req.headers.get('content-type')?.startsWith('application/json'))throw new OpsError('JSON 요청이 필요합니다.',415);
-   const raw=await req.text();if(raw.length>24000)throw new OpsError('요청이 너무 큽니다.',413);let v;try{v=JSON.parse(raw);}catch{throw new OpsError('JSON 형식 오류입니다.');}
+   const raw=await req.text();if(raw.length>(kind==='catalog'?MAX_CATALOG_EDIT_BODY:24000))throw new OpsError('요청이 너무 큽니다.',413);let v;try{v=JSON.parse(raw);}catch{throw new OpsError('JSON 형식 오류입니다.');}
    if(kind==='merchant'&&path.length===1)return json(await s.saveMerchant(a,v));
+   if(kind==='admissions'&&path.length===1)return json(await s.submitAdmission(a,v));
+   if(kind==='admissions'&&key&&action==='details'&&path.length===3)return json(await s.admissionDetails(a,key));
+   if(kind==='admissions'&&key&&action==='review'&&path.length===3)return json(await s.reviewAdmission(a,key,v));
+   if(kind==='catalog'&&path.length===1)return json(await s.createCatalogProduct(a,v),201);
+   if(kind==='catalog'&&path.length===3&&action==='stock')return json(await s.updateCatalogStock(a,key,v));
+   if(kind==='catalog'&&path.length===3&&['edit','publish','hide','delete'].includes(action))return json(await s.updateCatalogProduct(a,key,action,v));
+   if(kind==='merchants'&&key&&action==='review-details'&&path.length===3)return json(await s.merchantReviewDetails(a,key,v));
    if(kind==='merchants'&&key&&action==='verify'&&path.length===3)return json(await s.verifyMerchant(a,key,v));
    if(kind==='contracts'&&key==='preview'&&path.length===2)return json(await s.previewContract(a,v));
    if(kind==='contracts'&&path.length===1)return json(await s.issueContract(a,v),201);
@@ -41,5 +53,5 @@ export function operationsHTTP({getActor,service,aiReview=async()=>{throw new Op
    }
   }
   throw new OpsError('해당 기능을 찾을 수 없습니다.',404);
- }catch(e){return json({error:e instanceof OpsError?e.message:'서버 처리에 실패했습니다. 관리자 로그와 서비스 설정을 확인하세요.'},e instanceof OpsError?e.status:500);}
+ }catch(e){if(!(e instanceof OpsError))console.error(e);return json({error:e instanceof OpsError?e.message:'서버 처리에 실패했습니다. 관리자 로그와 서비스 설정을 확인하세요.'},e instanceof OpsError?e.status:500);}
 };}

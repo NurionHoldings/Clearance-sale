@@ -18,6 +18,16 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
+[[headers]]
+  for = "/amart-ops.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/specialty-ops.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
 # 구 브랜드 도메인(땡처리) → 대표 다판다.store
 [[redirects]]
   from = "https://xn--911bl5fg9u.shop/*"

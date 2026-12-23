@@ -16,7 +16,7 @@
     html.intro-pending body > footer,
     html.intro-pending body > #mobileNav { visibility: hidden; }
   </style>
-  <script>
+<script>
     // Decide before first paint; a failed module must never leave the page hidden.
     (() => {
       const root = document.documentElement;
@@ -33,8 +33,8 @@
       globalThis.dapandaEntryBoot = { sessionKey, release, get timedOut() { return timedOut; } };
     })();
   </script>
-  <title>다판다 | 빠른 판매, 좋은 상품, 합리적인 가격 (데모)</title>
-  <meta name="description" content="다판다, 빠른 판매, 좋은 상품, 합리적인 가격. 제조사·도매상·리퍼브·사업장 재고를 연결하는 전국 유통 플랫폼 데모입니다.">
+  <title>다판다 | 빠른 판매, 좋은 상품, 합리적인 가격</title>
+  <meta name="description" content="다판다, 빠른 판매, 좋은 상품, 합리적인 가격. 제조사·도매상·리퍼브·사업장 재고를 연결하는 전국 유통 플랫폼입니다.">
   <link rel="icon" type="image/svg+xml" href="assets/dapanda-symbol.svg">
   <link rel="preload" href="assets/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/dapanda-intro.css">
@@ -59,6 +59,8 @@
     @media (prefers-reduced-motion: reduce) { .brand video { display: none !important; } .brand img { visibility: visible !important; } }
     header nav { display: flex; gap: 8px; flex-wrap: wrap; }
     header nav [aria-current="page"] { outline: 2px solid #72dfc4; outline-offset: 2px; }
+    .checkout-form{display:grid;gap:10px;margin-top:16px}.checkout-form label{display:grid;gap:6px;font-size:13px}.checkout-form .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.checkout-form .check{display:flex;align-items:flex-start;gap:8px}.checkout-result{margin-top:16px;padding:14px;border:1px solid #ccd7df;border-radius:10px}.ar-stores{display:grid;gap:8px;margin:12px 0}.ar-stores button{display:grid;gap:4px;text-align:left;background:#eef2e7;border:1px solid #dce3d7;padding:12px 14px}.ar-stores button[aria-current=true]{outline:2px solid #284e3e}.ar-region #arLocate{margin-left:auto}
+    @media(max-width:700px){.checkout-form .fields{grid-template-columns:1fr}.ar-region #arLocate{margin-left:0}}
     main { max-width: 1160px; margin: auto; padding: 24px 18px 70px; }
     .hero { background: #162841; border-radius: 22px; color: white; padding: 48px 36px; }
     .hero h1 { font-size: clamp(28px, 4vw, 46px); margin: 0 0 12px; }
@@ -161,7 +163,8 @@
   <link rel="stylesheet" href="assets/photography.css">
   <link rel="stylesheet" href="assets/live.css">
 <link rel="stylesheet" href="assets/background-music.css">
-<link rel="stylesheet" href="assets/market-noir.css"></head>
+<link rel="stylesheet" href="assets/market-noir.css">
+<link rel="stylesheet" href="assets/specialty-home.css"></head>
 <body>
   <dialog id="dapandaEntry" class="dapanda-entry" aria-label="다판다 브랜드 소개">
     <video class="intro-cinema" data-src="assets/video/dapanda-entry.mp4" data-mobile-src="assets/video/dapanda-entry-portrait.mp4" data-webm-src="assets/video/dapanda-entry-portrait.webm" poster="assets/video/dapanda-entry-poster.jpg" muted playsinline webkit-playsinline preload="none" aria-label="붐비는 실내 쇼핑 공간에서 다판다 로고로 전환되는 진입 영상"></video>
@@ -182,7 +185,10 @@
     </div>
     <nav aria-label="주요 메뉴">
       <button type="button" data-view="market">상품보기</button>
-      <button type="button" data-view="arirang">아리랑 마켓</button>
+      <button type="button" data-view="arirang">A마트</button>
+      <a href="luxury/" class="hall-menu luxury">중고명품관</a>
+      <a href="return-market/" class="hall-menu returns">반품마켓</a>
+      <a href="live-academy/" class="hall-menu academy">라이브아카데미</a>
       <a href="live.html" class="live-header-link">라이브·스튜디오</a>
       <button type="button" data-view="seller">입점신청</button>
       <button type="button" id="themeBtn" aria-label="화면 테마 전환" aria-pressed="false">◐<span class="theme-label"> 화면모드</span></button>
@@ -197,13 +203,18 @@
         <div id="homeHeroSearchSlot"><form class="search" id="searchForm"><input id="query" name="q" placeholder="어떤 상품을 찾으세요?" aria-label="상품 검색"><button class="primary" type="submit">검색</button></form></div>
       </div><div id="homeHeroArt" class="home-hero-art" aria-hidden="true"></div>
     </section>
-    <details class="home-demo" id="marketDemoNotice"><summary><span>서비스 체험 안내</span> 현재는 예시 상품을 둘러보는 데모입니다. <span class="home-demo-more">자세히 보기</span></summary><p>현재는 서비스 구조를 검증하는 데모입니다. 표시된 상품은 예시이며 실제 주문·결제·입점 승인이 이루어지지 않습니다. 입력한 체험 데이터는 이 브라우저에만 저장됩니다. 실제 개인정보나 사업자등록번호를 입력하지 마세요. 공개 첫 화면은 검색에 노출될 수 있으며 내부 업무 화면은 검색 대상에서 제외합니다.</p></details>
+    <details class="home-demo" id="marketDemoNotice"><summary><span>주문·배송 안내</span> 주문 접수 후 배송 연결과 결제 직전 단계까지 진행합니다. <span class="home-demo-more">자세히 보기</span></summary><p>상품을 선택하면 주문을 접수하고 재고를 예약합니다. 배송업체 연결 후 결제 예정 금액을 확인합니다. 결제대행사 연결 전이라 주문·결제를 완료 처리하지 않습니다. 사진은 연출 이미지이며 실제 입점 브랜드 촬영 자료가 아닙니다. 입점 신청의 브라우저 초안은 이 기기에만 저장됩니다. 공개 첫 화면은 검색에 노출될 수 있으며 내부 업무 화면은 검색 대상에서 제외합니다.</p></details>
     <section id="market" aria-label="다판다 상품 탐색">
 
       <div class="home-destinations" aria-label="전문관 바로가기">
         <a class="collection-entry home-destination" href="#/menswear"><div><span class="home-kicker">MEN’S COLLECTION</span><strong>남성복 컬렉션</strong><p>바지·슈트·아우터부터 업체별 상품까지</p><span class="home-destination-link">남성복 둘러보기 ↗</span></div><span id="homeMenswearArt" class="home-destination-art" aria-hidden="true"></span></a>
-        <a class="ar-entry home-destination" href="#/arirang"><div><span class="home-kicker">ARIRANG MARKET</span><strong>아리랑 마켓</strong><p>신선한 식재료부터 간편한 한 끼까지</p><span class="home-destination-link">식품 장보기 ↗</span></div><span id="homeFoodArt" class="home-destination-art" aria-hidden="true"></span></a>
+        <a class="ar-entry home-destination" href="#/arirang"><div><span class="home-kicker">A MART</span><strong>A마트</strong><p>가까운 입점마트 상품을 배달로 받는 장보기</p><span class="home-destination-link">A마트 들어가기 ↗</span></div><span id="homeFoodArt" class="home-destination-art" aria-hidden="true"></span></a>
       </div>
+      <section class="specialty-entries" aria-label="별도 메뉴">
+        <a class="specialty-entry luxury-entry" href="luxury/"><img src="assets/photos/bag.webp" alt="" loading="lazy" width="640" height="640"><div><span class="specialty-en">DAPANDA LUXURY</span><strong>중고명품관</strong><p>감정·검수 승인 상품을 주문 접수합니다</p><span class="specialty-go">전문관 둘러보기 ↗</span></div><small>연출 이미지</small></a>
+        <a class="specialty-entry return-entry" href="return-market/"><img src="assets/photos/appliances.webp" alt="" loading="lazy" width="640" height="640"><div><span class="specialty-en">DAPANDA RETURN MARKET</span><strong>반품마켓</strong><p>상태 등급이 확인된 상품을 주문 접수합니다</p><span class="specialty-go">전문관 둘러보기 ↗</span></div><small>연출 이미지</small></a>
+        <a class="specialty-entry academy-entry" href="live-academy/"><img src="assets/photos/fashion.webp" alt="" loading="lazy" width="640" height="640"><div><span class="specialty-en">DAPANDA LIVE ACADEMY</span><strong>라이브아카데미</strong><p>라이브 진행·방송 운영·스튜디오 실습 과정</p><span class="specialty-go">과정 둘러보기 ↗</span></div><small>연출 이미지</small></a>
+      </section>
       <a class="live-entry" href="live.html"><div><small>DAPANDA LIVE &amp; STUDIO</small><strong>상품을 방송으로 만나다.</strong><p>라이브 편성·다시보기 · 스튜디오 이용 신청</p></div><b aria-hidden="true">↗</b></a>
       <div id="categories"></div>
 
@@ -211,19 +222,19 @@
       <div id="products" class="grid"></div>
       <aside class="home-seller-invite"><div><p class="home-kicker">GROW WITH DAPANDA</p><h2>새로운 판매 기회를 만나세요.</h2><p>전체 입점업체 최대 100개 · 업체별 상품 최대 50종</p></div><a href="#/seller">입점 신청·전자계약 ↗</a></aside>
     </section>
-    <section id="arirang" class="hidden" aria-label="아리랑 마켓 식품 장보기"></section>
+    <section id="arirang" class="hidden" aria-label="A마트 식품 장보기"></section>
     <section id="menswear" class="hidden" aria-label="남성복 기획관"></section>
     <section id="menswearDetail" class="hidden" aria-label="남성복 상품 상세"></section>
     <section id="seller" class="hidden">
       <h2>입점업체 안내</h2>
       <div class="notice"><strong>플랫폼 이용계약·전자서명·정산</strong><p>업체 계정으로 로그인하여 계약서를 확인하고 서명·저장할 수 있습니다.</p><a class="primary" href="operations.html">입점 계약·정산센터 열기 →</a></div>
-      <h3>아래 양식은 브라우저 체험입니다</h3>
+      <h3>브라우저 초안 신청</h3>
       <div class="panel">
-        <p class="muted">실제 접수 전 단계입니다. 업체명은 가명으로 입력하세요. 전체 입점 정원은 100개, 업체별 상품 등록 한도는 50개입니다. 심사 대기 업체는 정원을 미리 사용하며 반려 시 반환됩니다.</p>
+        <p class="muted">아래 양식은 이 브라우저에만 저장되는 초안입니다. 실제 계약·심사는 입점 계약·정산센터에서 진행합니다. 전체 입점 정원은 100개, 업체별 상품 등록 한도는 50개입니다. 심사 대기 업체는 정원을 미리 사용하며 반려 시 반환됩니다.</p>
         <p data-vendor-capacity class="notice" role="status"></p>
         <form id="sellerForm">
           <div class="fields">
-            <label>업체명 (체험용)<input name="name" maxlength="60" required placeholder="예: 샘플유통"></label>
+            <label>업체명<input name="name" maxlength="60" required placeholder="상호를 입력하세요"></label>
             <label>판매 유형
               <select name="type">
                 <option>재고정리</option>
@@ -233,49 +244,49 @@
               </select>
             </label>
           </div>
-          <p><button class="primary" type="submit">체험 신청 저장</button></p>
+          <p><button class="primary" type="submit">초안 신청 저장</button></p>
         </form>
         <p id="sellerStatus" role="status"></p>
       </div>
     </section>
     <section id="manage" class="hidden">
-      <h2>데모 관리 시뮬</h2>
-      <p><a class="primary" href="operations.html">운영 계약·정산센터 (로그인 필요) →</a></p>
-      <div class="notice">인증·권한 검증이 없는 로컬 시연 화면입니다. 여기서 승인해도 실제 입점이나 상품 공개가 되지 않으며, 이 데모의 상품 목록에도 반영되지 않습니다.</div>
+      <h2>브라우저 관리 초안</h2>
+      <p><a class="primary" href="operations.html">운영 계약·정산센터 (로그인 필요) →</a> · <a href="amart-ops.html">A마트 매장·배송 연결 →</a></p>
+      <div class="notice">이 화면은 인증·권한 검증이 없는 브라우저 초안입니다. 여기서 승인해도 실제 입점이나 상품 공개가 되지 않으며, 공개 상품 목록에도 반영되지 않습니다.</div>
       <div class="panel">
         <h3>입점신청 현황 (이 브라우저)</h3>
         <p data-vendor-capacity class="notice" role="status"></p><p id="manageStatus" role="status"></p>
         <div id="applications"></div>
-        <button type="button" id="clearDemo">체험 데이터 초기화</button>
+        <button type="button" id="clearDemo">브라우저 초안 초기화</button>
       </div>
       <div class="panel">
         <h3>판매 방식 구분</h3>
         <p>플랫폼 직접판매: 운영사가 법적 판매자 · 입점업체 중개판매: 제휴 판매자가 법적 판매자</p>
-        <p class="muted">이후 주문이 생기면 법적 판매자·채널·세금계산서 주체를 주문 행에 고정합니다. 이 화면은 주문을 만들지 않습니다.</p>
+        <p class="muted">주문이 생기면 법적 판매자·채널·세금계산서 주체를 주문 행에 고정합니다. 공개 상품 상세에서 주문을 접수하며, 이 관리 초안 화면은 주문을 만들지 않습니다.</p>
       </div>
       <div class="panel">
-        <h3>업체별 상품 등록 체험</h3>
-        <p class="muted">승인된 체험 업체마다 상품 초안을 최대 50개 저장합니다. 옵션·재고 수량은 상품 개수에 포함하지 않습니다. 초안은 공개 상품 목록에 반영되지 않습니다.</p>
+        <h3>업체별 상품 초안 등록</h3>
+        <p class="muted">이 브라우저에서 승인한 업체마다 상품 초안을 최대 50개 저장합니다. 옵션·재고 수량은 상품 개수에 포함하지 않습니다. 초안은 공개 상품 목록에 반영되지 않습니다.</p>
         <form id="draftForm">
-          <div class="fields"><label>승인된 체험 업체<select name="sellerId" required></select></label><label>상품명<input name="title" maxlength="80" required></label></div>
+          <div class="fields"><label>승인된 초안 업체<select name="sellerId" required></select></label><label>상품명<input name="title" maxlength="80" required></label></div>
           <div class="fields"><label>대분류<select name="major" required></select></label><label>중분류<select name="middle" required></select></label><label>소분류<select name="minor" required></select></label></div>
           <div class="fields"><label>가격 (원)<input name="price" type="number" min="1" max="9007199254740991" step="1" required></label><label>재고 수량<input name="quantity" type="number" min="0" max="9007199254740991" step="1" required></label></div>
-          <p id="draftUsage" role="status"></p><button class="primary" type="submit">상품 초안 저장 (체험)</button><p id="draftStatus" role="status"></p>
+          <p id="draftUsage" role="status"></p><button class="primary" type="submit">상품 초안 저장</button><p id="draftStatus" role="status"></p>
         </form><ul id="draftList" class="draft-list"></ul>
       </div>
       <div class="panel">
         <h3>여정 설계 (실행 아님)</h3>
         <table class="journey">
-          <thead><tr><th>단계</th><th>시제품</th><th>운영 전환 조건</th></tr></thead>
+          <thead><tr><th>단계</th><th>현재 운영 직전</th><th>공개 운영 조건</th></tr></thead>
           <tbody>
-            <tr><td>입점</td><td>로컬 신청 시뮬</td><td>인증된 심사 서버</td></tr>
-            <tr><td>리스팅 검수</td><td>샘플만 approved</td><td>미승인 판매자 공개 금지</td></tr>
+            <tr><td>입점</td><td>계약·정산센터 인증 저장, 브라우저 초안 병행</td><td>인증된 심사 서버</td></tr>
+            <tr><td>리스팅 검수</td><td>공개 카탈로그와 A마트 매장 상품</td><td>미승인 판매자 공개 금지</td></tr>
             <tr><td>탐색</td><td>검색·상세·재고 표시</td><td>실재고와 일치</td></tr>
-            <tr><td>주문</td><td>스냅샷 초안만 표시</td><td>판매가능 수량 예약</td></tr>
-            <tr><td>결제</td><td>미구현</td><td>PG 웹훅 증거 후에만 paid</td></tr>
-            <tr><td>이행</td><td>미구현</td><td>채널별 책임 주체</td></tr>
-            <tr><td>반품·분쟁</td><td>미구현</td><td>법적 판매자 기준 처리</td></tr>
-            <tr><td>정산·감사</td><td>미구현</td><td>원장·감사로그</td></tr>
+            <tr><td>주문</td><td>주문 접수와 판매가능 수량 예약</td><td>판매가능 수량 예약</td></tr>
+            <tr><td>배송</td><td>배차 대기 후 배달·배송업체 연결</td><td>채널별 책임 주체</td></tr>
+            <tr><td>결제</td><td>결제 예정 금액 확인, 결제대행사 연결 전</td><td>PG 웹훅 증거 후에만 paid</td></tr>
+            <tr><td>반품·분쟁</td><td>판매자 기준 안내</td><td>법적 판매자 기준 처리</td></tr>
+            <tr><td>정산·감사</td><td>계약·정산센터 원장</td><td>원장·감사로그</td></tr>
           </tbody>
         </table>
       </div>
@@ -310,13 +321,14 @@
         </section>
       </div>
       <div class="footer-disclosure">
-        <span class="footer-badge">서비스 데모</span>
-        <p>현재는 서비스 구조를 검증하는 시제품으로, 실제 거래를 중개하거나 체결하지 않습니다.<br>통신판매중개 고지·이용약관·개인정보처리방침은 공개 운영 전에 게시합니다.</p>
+        <span class="footer-badge">결제 연결 전</span>
+        <p>주문 접수와 배송 연결 후 결제 예정 금액을 확인합니다. 결제대행사 연결 전이라 결제완료로 처리하지 않습니다.</p>
+        <p><a href="brokerage.html">통신판매중개 고지</a> · <a href="terms.html">이용약관</a> · <a href="privacy.html">개인정보처리방침</a></p>
       </div>
       <div class="footer-bottom">
         <p>© 다판다 · 빠른 판매, 좋은 상품, 합리적인 가격</p>
           <a href="#top">맨 위로 ↑</a>
-        <a class="home-manage-link" href="#/manage" data-view="manage">관리 시뮬레이션</a>
+        <a class="home-manage-link" href="#/manage" data-view="manage">관리 초안</a>
       </div>
     </div>
   </footer>
@@ -326,12 +338,14 @@
         <span class="noir-detail-kicker">DAPANDA · 상품 상세</span>
         <button type="button" data-music-toggle aria-pressed="false">♫ 음악 켜기</button><button type="button" id="closeProduct">닫기</button>
       </div>
-      <div class="noir-detail-layout"><figure class="noir-detail-gallery"><div id="productVisual"></div><figcaption>가상 상품 예시 · 사진은 연출 이미지입니다.</figcaption></figure><section class="noir-detail-summary"><p id="productChannel" class="tag"></p><p id="productTrail" class="muted"></p><h2 id="productTitle"></h2><p class="noir-detail-price"><span id="productDisplayDiscount"></span><strong id="productDisplayPrice"></strong><s id="productDisplayOld"></s></p><p class="muted">예시 가격 · 실제 판매 상품 등록 전입니다.</p>
+      <div class="noir-detail-layout"><figure class="noir-detail-gallery"><div id="productVisual"></div><figcaption>사진은 연출 이미지이며 실제 입점 브랜드 촬영 자료가 아닙니다.</figcaption></figure><section class="noir-detail-summary"><p id="productChannel" class="tag"></p><p id="productTrail" class="muted"></p><h2 id="productTitle"></h2><p class="noir-detail-price"><span id="productDisplayDiscount"></span><strong id="productDisplayPrice"></strong><s id="productDisplayOld"></s></p><p class="muted">판매가 · 주문 접수 후 결제 예정 금액을 확인합니다.</p>
       <nav class="page-return-nav" aria-label="이전 화면 및 홈 이동"><button type="button" id="productPrevious">← 이전</button><a href="#/market" data-page-home>홈가기</a></nav>
       <dl id="productFacts"></dl>
       <p id="productLiability" class="muted"></p>
       <pre id="productSnapshot" hidden></pre>
-      <p class="notice">현재는 상품 탐색 체험입니다. 실제 주문·결제는 지원하지 않으며, 재고·가격은 예시입니다.</p></section></div>
+      <div id="productCheckoutBox"></div>
+      <div id="productOrderResult"></div>
+      <p class="notice">주문 접수 후 배송 연결과 결제 직전 단계까지 진행합니다. 결제대행사 연결 전이라 결제완료로 처리하지 않습니다.</p></section></div>
     </div>
   </dialog>
   <nav class="mobile-nav" id="mobileNav" aria-label="모바일 주요 탐색">

@@ -1,0 +1,22 @@
+/* Independent hall menus stay on the outer header with the other public menus. */
+:root[data-skin="noir"] #top nav{flex-wrap:wrap}
+:root[data-skin="noir"] #top nav .hall-menu{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:10px 13px;border-radius:6px;text-decoration:none;font-size:13px;font-weight:650;white-space:nowrap;border:1px solid transparent;flex:none}
+:root[data-skin="noir"] #top nav .hall-menu.luxury{color:#f4d99a;border-color:#6a5a32;background:#2a2418}
+:root[data-skin="noir"] #top nav .hall-menu.returns{color:#c9ead3;border-color:#3d6651;background:#173028}
+:root[data-skin="noir"] #top nav .hall-menu.academy{color:#d5e2f8;border-color:#4a5d7a;background:#1a2433}
+:root[data-skin="noir"] #top nav .hall-menu:hover{filter:brightness(1.12)}
+.specialty-entries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-bottom:30px}
+.specialty-entry{position:relative;isolation:isolate;display:flex;align-items:center;min-height:220px;overflow:hidden;padding:28px 32px;border-radius:14px;color:#f5efe1!important;text-decoration:none;border:1px solid #4e422e;background:#252015}
+.specialty-entry.return-entry{background:#17352b;border-color:#39574a}
+.specialty-entry.academy-entry{background:#1b2433;border-color:#3d4d66}
+.specialty-entry>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-2;opacity:.75}
+.specialty-entry::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#1c1712 0%,#1c1712ed 28%,#1c171277 75%,#1c171244)}
+.specialty-entry.return-entry::after{background:linear-gradient(90deg,#163329 0%,#163329ed 28%,#16332977 75%,#16332944)}
+.specialty-entry.academy-entry::after{background:linear-gradient(90deg,#151c28 0%,#151c28ed 28%,#151c2877 75%,#151c2844)}
+.specialty-entry>div{max-width:85%}.specialty-en{display:block;font-size:11px;font-weight:650;letter-spacing:.08em;color:#e3c46d;margin-bottom:8px}.return-entry .specialty-en{color:#bcdfc7}.academy-entry .specialty-en{color:#c5d4ee}
+.specialty-entry strong{display:block;font-size:28px;line-height:1.3;font-weight:700}.specialty-entry p{font-size:13px;color:#e0dacc;margin:7px 0 14px}.specialty-go{display:inline-flex;align-items:center;min-height:36px;font-size:12px;border-bottom:1px solid #d9c78b}
+.specialty-entry small{position:absolute;right:10px;bottom:8px;font-size:10px;background:#111c;color:#fff;padding:3px 6px;border-radius:3px}
+.specialty-entry:hover{border-color:#d6bd7b}
+body[data-view=market]:is([data-market-mode=categories],[data-market-mode=listing],[data-market-mode=search]) .specialty-entries{display:none}
+@media(max-width:1100px){:root[data-skin="noir"] #top nav .hall-menu{padding:8px 10px;font-size:12px}.specialty-entries{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){:root[data-skin="noir"] #top nav .hall-menu{min-height:39px;padding:8px 11px;font-size:12px}.specialty-entries{grid-template-columns:1fr;gap:14px;margin-bottom:22px}.specialty-entry{min-height:190px;padding:25px}.specialty-entry strong{font-size:26px}}

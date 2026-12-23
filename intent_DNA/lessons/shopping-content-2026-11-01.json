@@ -68,6 +68,120 @@
           "checks": [
             "tests/arirang-images.test.mjs"
           ]
+        },
+        {
+          "date": "2026-12-16",
+          "rule": "격리 홍보 자료실에서 출처·사용 허용 근거·실물/AI 연출 구분을 기록한다. 참고 광고의 원본 이미지는 제작에 넣지 않고 주석으로 표시한 구조만 반영한다. 실물 사진이 없으면 제출물을 검토용으로 표기한다.",
+          "implementation": [
+            "lab/arkaon-marketing/task04_library.py",
+            "lab/arkaon-marketing/task04.py",
+            "lab/arkaon-marketing/TASK-04-review-notes.md"
+          ],
+          "checks": [
+            "lab/arkaon-marketing/tests/test_task04.py",
+            "lab/arkaon-marketing/tests/task04-browser.mjs"
+          ]
+        },
+        {
+          "date": "2026-12-16",
+          "rule": "스마트폰 촬영·일괄 등록은 원본과 보정본을 별도 보존하고, 상품코드와 실물 사용 승인의 버전을 시안에 남긴다. 철회 이후에는 신규 제작에 사용하지 않으며, 격리 초안을 공개·판매로 설명하지 않는다.",
+          "implementation": [
+            "lab/arkaon-marketing/task05_media.py",
+            "lab/arkaon-marketing/task05_server.py"
+          ],
+          "checks": [
+            "lab/arkaon-marketing/tests/test_task05.py",
+            "lab/arkaon-marketing/tests/task05-browser.mjs"
+          ]
+        },
+        {
+          "date": "2026-12-16",
+          "rule": "견본 픽셀과 출처별 원본을 분리하고 타사 견본은 구성만 참고한다. 시각 모델의 업종·사진·가격 추정과 직접 측정 및 관리자의 확인을 구분하며, 사진·문구·배치가 반복된 출력은 파일 개수가 달라도 독립 시안으로 계산하지 않는다.",
+          "implementation": [
+            "lab/arkaon-marketing/task06b.py",
+            "lab/arkaon-marketing/task06b_desk.py",
+            "lab/arkaon-marketing/TASK-06-B-summary.md"
+          ],
+          "checks": [
+            "lab/arkaon-marketing/tests/test_task06b.py",
+            "lab/arkaon-marketing/tests/task06b-browser.mjs"
+          ]
+        },
+        {
+          "date": "2026-12-16",
+          "rule": "확정 광고주 업종과 개별 광고 대상군은 분리하고, 독립 이미지 판독에는 광고주 정답을 주입하지 않는다. 관리자 선호는 같은 캠페인 범위의 별도 동의에만 제한적으로 적용하며, 기술 검사를 상업 품질 점수로 해석하지 않는다.",
+          "implementation": [
+            "lab/arkaon-marketing/task07_policy.py",
+            "lab/arkaon-marketing/task07_export.py",
+            "lab/arkaon-marketing/TASK-07-review-notes.md"
+          ],
+          "checks": ["lab/arkaon-marketing/tests/test_task07.py"]
+        },
+        {
+          "date": "2026-12-16",
+          "rule": "견본별 광고 구조는 원본 관찰·수치 측정과 새 편집 장면을 구분한다. 품목과 구도가 맞는 승인 사진 또는 출처가 기록된 연출만 사용하며, 맞는 사진이 없으면 미완성으로 남긴다.",
+          "implementation": [
+            "lab/arkaon-marketing/task08b.py",
+            "lab/arkaon-marketing/task08b-blueprints.json",
+            "lab/arkaon-marketing/TASK-08-B-review-notes.md"
+          ],
+          "checks": ["lab/arkaon-marketing/tests/test_task08b.py"]
+        },
+        {
+          "date": "2026-12-16",
+          "rule": "생성 배경과 원본 전경을 분리하고 원본 해시 및 불투명 픽셀 보존을 기록한다. 생성 시험용 전경이나 입력 가격은 실물 재고가 아니다. AI 원문·자기개선·편집본의 성과를 별도로 기록한다.",
+          "implementation": [
+            "lab/arkaon-marketing/task08c_image.py",
+            "lab/arkaon-marketing/task08c_copy.py",
+            "lab/arkaon-marketing/public/task08c-flyer.html",
+            "lab/arkaon-marketing/TASK-08-C-review-notes.md"
+          ],
+          "checks": ["lab/arkaon-marketing/tests/test_task08c_image.py"]
+        },
+        {
+          "date": "2026-12-16",
+          "rule": "광고 문구 규칙 통과를 상업 품질로 보지 않는다. 모델 비교는 같은 브리프와 샘플링에서 하고, 원본·최초 문구·재작성·편집 예시를 분리한다. 대표상품 면적과 지도 링크를 확인해도 실제 판매사진이나 게시 완료로 해석하지 않는다. 공통 엔진을 고칠 때는 기존 인쇄 규격·지도 링크·독립 배치가 함께 유지되는지 확인한다. 재작성 뒤에도 넘침이 남으면 완료로 표시하지 않는다. 같은 분야의 시안은 배치 구조가 다르고, 광고 목적에 맞는 사진이 없으면 완료로 표시하지 않는다. 독립 검토 점수는 해당 검토 대상에만 적용한다. 구조 식별번호나 색 변경만으로 독립 디자인을 판정하지 않고, 우수 결과의 특성 기억과 실제 모델 학습을 구분한다. 개발자가 대신 완성한 시안을 자율 제작 결과로 세지 않는다. 경험이 실제로 조회·전달되지 않은 결과를 경험 적용 시험으로 세지 않는다. 법인명·가격·방송일시처럼 확정되지 않은 사실은 모델이 만들지 못하게 하고, 대기 상태로 남긴다. 최종 렌더링에서 나온 오류는 자기수정 입력에 넣는다. 수정이 필요한데 PNG가 같으면 개선으로 기록하지 않는다. 고객용 제작물에는 가격 대기·관리자 입력 같은 내부 문구를 출력하지 않는다.",
+          "implementation": [
+            "lab/arkaon-marketing/task09_design.py",
+            "lab/arkaon-marketing/task09_copy.py",
+            "lab/arkaon-marketing/task09_quality.py",
+            "lab/arkaon-marketing/task09_specialists.py",
+            "lab/arkaon-marketing/public/task08c-flyer-layout.mjs",
+            "lab/arkaon-marketing/task10_fields.py",
+            "lab/arkaon-marketing/task10_memory.py",
+            "lab/arkaon-marketing/task10_autonomy.py",
+            "lab/arkaon-marketing/public/task10.html",
+            "lab/arkaon-marketing/TASK-09-B-review-notes.md",
+            "lab/arkaon-marketing/TASK-09-C-review-notes.md",
+            "lab/arkaon-marketing/TASK-09-D-review-notes.md",
+            "lab/arkaon-marketing/task11_facts.py",
+            "lab/arkaon-marketing/task11_guard.py",
+            "lab/arkaon-marketing/task11_pilot.py",
+            "lab/arkaon-marketing/public/task11.html",
+            "lab/arkaon-marketing/TASK-10-review-notes.md",
+            "lab/arkaon-marketing/TASK-11-review-notes.md",
+            "lab/arkaon-marketing/task12_loop.py",
+            "lab/arkaon-marketing/task12_pilot.py",
+            "lab/arkaon-marketing/public/task12.html",
+            "lab/arkaon-marketing/TASK-12-review-notes.md"
+          ],
+          "checks": [
+            "lab/arkaon-marketing/tests/test_task09.py",
+            "lab/arkaon-marketing/tests/test_task10.py",
+            "lab/arkaon-marketing/tests/task08c-flyer-browser.mjs",
+            "lab/arkaon-marketing/tests/task09-workshop-browser.mjs",
+            "lab/arkaon-marketing/tests/task10-workshop-browser.mjs",
+            "lab/arkaon-marketing/tests/test_task11.py",
+            "lab/arkaon-marketing/tests/task11-workshop-browser.mjs",
+            "lab/arkaon-marketing/tests/test_task12.py",
+            "lab/arkaon-marketing/tests/task12-workshop-browser.mjs"
+          ],
+          "evidence": [
+            {
+              "pr": "https://github.com/NurionHoldings/Clearance-sale/pull/16",
+              "merge_commit": "fa2ecb6d1a9cdc44bd0980aaa2772e0cb8583bee"
+            }
+          ]
         }
       ]
     },
@@ -93,7 +207,18 @@
         "공유 DB와 이미지 저장소",
         "업체·상품 수정 화면",
         "이미지 업로드·검증·미리보기",
-        "공개 반영·변경 이력·복구"
+        "공개 반영·변경 이력·복구",
+        "서체 작업실의 이 PC 저장을 서버 공유나 공개 반영으로 보지 않기",
+        "문자 조형 검토본의 이 PC 기록을 서버 공유나 공개 반영으로 보지 않기",
+        "한글 정확성 검토본의 이 PC 기록을 서버 공유나 공개 반영으로 보지 않기",
+        "서체 디자인 실전교육 검토본의 이 PC 기록을 서버 공유나 공개 반영으로 보지 않기",
+        "지도형 서체 교육 검토본의 이 PC 기록을 서버 공유나 공개 반영으로 보지 않기",
+        "시각 비교 서체 교육 검토본의 이 PC 기록을 서버 공유나 공개 반영으로 보지 않기",
+        "시각 판단 결함 복구 검토본의 이 PC 기록을 서버 공유나 공개 반영으로 보지 않기",
+        "전문 시각평가 및 AI 역할 분리 검토본의 이 PC 기록을 서버 공유나 공개 반영으로 보지 않기",
+        "서체 판단능력 복구 및 실전 디자인 교육 검토본의 이 PC 기록을 서버 공유나 공개 반영으로 보지 않기",
+        "서체 실질 개선 및 허위 자기평가 차단 검토본의 이 PC 기록을 서버 공유나 공개 반영으로 보지 않기",
+        "서체 제어 정상화 및 실질적인 수정 교육 검토본의 이 PC 기록을 서버 공유나 공개 반영으로 보지 않기"
       ]
     }
   ],
