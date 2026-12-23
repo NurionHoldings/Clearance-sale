@@ -11,6 +11,8 @@ import {createSpecialty} from '../netlify/functions/_specialty/service.mjs';
 import {specialtyHTTP} from '../netlify/functions/_specialty/http.mjs';
 import {createAcademy} from '../netlify/functions/_academy/service.mjs';
 import {academyHTTP} from '../netlify/functions/_academy/http.mjs';
+import {createTrade} from '../netlify/functions/_trade/service.mjs';
+import {tradeHTTP} from '../netlify/functions/_trade/http.mjs';
 import {foodProducts} from '../js/arirang-data.mjs';
 
 const root=resolve(fileURLToPath(new URL('..',import.meta.url)));
@@ -28,7 +30,7 @@ let tail=Promise.resolve();
 const pool={query:(...a)=>db.query(...a),async connect(){const old=tail;let release;tail=new Promise(r=>release=r);await old;return {query:(...a)=>db.query(...a),release};}};
 const merchantId='11111111-1111-4111-8111-111111111111';
 await db.query('INSERT INTO ops_merchants(id,owner_id,data,verified,payout_reference) VALUES($1,$2,$3,true,$4)',[merchantId,seller.id,JSON.stringify({name:'강동 근거리마트',businessNumber:'1234567890',representative:'검증대표',contact:'02-0000-0000',address:'서울 강동구'}), 'LOCAL-SEED']);
-const amart=createAmart(pool), commerce=createCommerce(pool), specialty=createSpecialty(pool), academy=createAcademy(pool);
+const amart=createAmart(pool), commerce=createCommerce(pool), specialty=createSpecialty(pool), academy=createAcademy(pool), trade=createTrade(pool);
 const near=await amart.saveStore(admin,{merchantId,storeType:'small_mart',name:'강동 근거리마트',address:'서울 강동구 천호동',lat:37.5385,lng:127.1237,radiusM:4000});
 const far=await amart.saveStore(admin,{merchantId,storeType:'convenience',name:'강동 편의점',address:'서울 강동구 성내동',lat:37.5488,lng:127.1462,radiusM:2500});
 await amart.setStoreActive(admin,near.id,true);
@@ -44,7 +46,8 @@ await academy.saveCourse(admin,{title:'라이브 진행 기초',track:'host',sum
 await academy.saveCourse(admin,{title:'스튜디오 실습',track:'studio',summary:'조명·카메라·송출 준비를 스튜디오에서 확인합니다.',tuitionWon:180000,seats:8,photoKey:'appliances',active:true});
 
 const amartHandler=amartHTTP({service:()=>amart,getActor:async()=>admin});
-const commerceHandler=commerceHTTP({service:()=>commerce,getActor:async()=>admin});
+const commerceHandler=commerceHTTP({service:()=>commerce,getActor:async()=>admin,getViewer:async(req)=>trade.session(req)});
+const tradeHandler=tradeHTTP({service:()=>trade});
 const specialtyHandler=specialtyHTTP({service:()=>specialty,getActor:async()=>admin});
 const academyHandler=academyHTTP({service:()=>academy,getActor:async()=>admin});
 
@@ -65,6 +68,7 @@ const server=createServer(async(req,res)=>{
   const url=new URL(req.url,`http://${host}:${port}`);
   if(url.pathname.startsWith('/amart-api')){const out=await amartHandler(await toRequest(req));res.writeHead(out.status,Object.fromEntries(out.headers));res.end(Buffer.from(await out.arrayBuffer()));return;}
   if(url.pathname.startsWith('/commerce-api')){const out=await commerceHandler(await toRequest(req));res.writeHead(out.status,Object.fromEntries(out.headers));res.end(Buffer.from(await out.arrayBuffer()));return;}
+  if(url.pathname.startsWith('/trade-api')){const out=await tradeHandler(await toRequest(req));res.writeHead(out.status,Object.fromEntries(out.headers));res.end(Buffer.from(await out.arrayBuffer()));return;}
   if(url.pathname.startsWith('/specialty-api')){const out=await specialtyHandler(await toRequest(req));res.writeHead(out.status,Object.fromEntries(out.headers));res.end(Buffer.from(await out.arrayBuffer()));return;}
   if(url.pathname.startsWith('/academy-api')){const out=await academyHandler(await toRequest(req));res.writeHead(out.status,Object.fromEntries(out.headers));res.end(Buffer.from(await out.arrayBuffer()));return;}
   let rel=decodeURIComponent(url.pathname);

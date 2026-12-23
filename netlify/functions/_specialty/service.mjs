@@ -51,6 +51,25 @@ export function createSpecialty(pool){
    .filter(row=>assessReadiness(market,asItem(row)).ready);
   return {market,title:markets[market].title,paymentConnected:false,deliveryPartnerConnected:false,products:rows.map(publicProduct)};
  }
+ const soldProduct=row=>({
+  ...publicProduct(row),available:0,sold:true,soldAt:row.sold_at||row.created_at
+ });
+ async function completed(market){
+  if(market!=='luxury')throw new OpsError('중고명품관 거래완료만 조회할 수 있습니다.');
+  const rows=(await q(pool,`SELECT p.*, o.created_at AS sold_at FROM specialty_orders o
+    JOIN specialty_products p ON p.id=o.product_id
+    WHERE o.market='luxury' AND o.status='completed' AND o.payment_state='paid'
+    ORDER BY o.created_at DESC`)).rows;
+  return {market,title:'거래완료',paymentConnected:false,products:rows.map(soldProduct)};
+ }
+ async function completedProduct(productId){
+  const row=await one(pool,`SELECT p.*, o.created_at AS sold_at FROM specialty_orders o
+    JOIN specialty_products p ON p.id=o.product_id
+    WHERE p.id=$1 AND o.market='luxury' AND o.status='completed' AND o.payment_state='paid'
+    ORDER BY o.created_at DESC LIMIT 1`,[uuid(productId)]);
+  if(!row)throw new OpsError('거래완료 상품을 찾을 수 없습니다.',404);
+  return soldProduct(row);
+ }
  async function product(productId){
   const row=await one(pool,'SELECT * FROM specialty_products WHERE id=$1 AND active=true',[uuid(productId)]);
   if(!row||!assessReadiness(row.market,asItem(row)).ready)throw new OpsError('상품을 찾을 수 없습니다.',404);
@@ -126,5 +145,5 @@ export function createSpecialty(pool){
   const orders=(await q(pool,'SELECT o.*, d.status AS delivery_status, d.partner_name FROM specialty_orders o JOIN specialty_deliveries d ON d.order_id=o.id ORDER BY o.created_at DESC LIMIT 200')).rows;
   return {products,orders,paymentConnected:false};
  }
- return {catalog,product,placeOrder,getOrder,cancelOrder,assignDelivery,saveProduct,account};
+ return {catalog,product,completed,completedProduct,placeOrder,getOrder,cancelOrder,assignDelivery,saveProduct,account};
 }

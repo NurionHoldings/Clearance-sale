@@ -164,7 +164,8 @@
   <link rel="stylesheet" href="assets/live.css">
 <link rel="stylesheet" href="assets/background-music.css">
 <link rel="stylesheet" href="assets/market-noir.css">
-<link rel="stylesheet" href="assets/specialty-home.css"></head>
+<link rel="stylesheet" href="assets/specialty-home.css">
+  <link rel="stylesheet" href="assets/trade.css"></head>
 <body>
   <dialog id="dapandaEntry" class="dapanda-entry" aria-label="다판다 브랜드 소개">
     <video class="intro-cinema" data-src="assets/video/dapanda-entry.mp4" data-mobile-src="assets/video/dapanda-entry-portrait.mp4" data-webm-src="assets/video/dapanda-entry-portrait.webm" poster="assets/video/dapanda-entry-poster.jpg" muted playsinline webkit-playsinline preload="none" aria-label="붐비는 실내 쇼핑 공간에서 다판다 로고로 전환되는 진입 영상"></video>
@@ -174,6 +175,18 @@
       <div class="intro-shine" aria-hidden="true"></div>
     </div>
     <div class="intro-controls"><span role="status"></span><button id="introPlay" type="button" hidden>영상 재생</button><button type="button" data-music-toggle aria-pressed="false">♫ 음악 켜기</button><button id="introSkip" type="button">다판다로 바로가기</button></div>
+  </dialog>
+  <dialog id="loginGate" class="login-gate" aria-labelledby="loginGateTitle">
+    <div class="login-gate-panel">
+      <p class="trade-kicker">DAPANDA LOGIN</p>
+      <h2 id="loginGateTitle">로그인 창을 선택하세요</h2>
+      <p>개인 회원은 일반가격으로, 소매 사업자는 도매수량과 도매가로 주문합니다.</p>
+      <div class="login-choice">
+        <a class="login-choice-card personal" href="login/personal/"><strong>개인 로그인</strong><span>일반 회원 · 일반가격</span></a>
+        <a class="login-choice-card business" href="login/business/"><strong>사업자 로그인</strong><span>소매 사업자 · 도매수량과 도매가</span></a>
+      </div>
+      <button type="button" data-login-browse>로그인 없이 둘러보기</button>
+    </div>
   </dialog>
   <header id="top">
     <div class="brand-group">
@@ -191,6 +204,7 @@
       <a href="live-academy/" class="hall-menu academy">라이브아카데미</a>
       <a href="live.html" class="live-header-link">라이브·스튜디오</a>
       <button type="button" data-view="seller">입점신청</button>
+      <a href="account.html" class="store-menu" data-trade-account="account.html">로그인</a>
       <button type="button" id="themeBtn" aria-label="화면 테마 전환" aria-pressed="false">◐<span class="theme-label"> 화면모드</span></button>
     </nav>
   </header>
@@ -218,6 +232,7 @@
       <a class="live-entry" href="live.html"><div><small>DAPANDA LIVE &amp; STUDIO</small><strong>상품을 방송으로 만나다.</strong><p>라이브 편성·다시보기 · 스튜디오 이용 신청</p></div><b aria-hidden="true">↗</b></a>
       <div id="categories"></div>
 
+      <p class="trade-price-banner" data-price-banner>일반 고객에게는 일반가격을 표시합니다. 소매 사업자로 로그인하면 도매수량과 도매가가 표시됩니다.</p>
       <div class="home-section-heading home-products-heading"><div><p class="home-kicker">DISCOVER SOMETHING GOOD</p><h2>지금 둘러볼 상품</h2></div><p id="resultStatus" class="muted" role="status"></p></div>
       <div id="products" class="grid"></div>
       <aside class="home-seller-invite"><div><p class="home-kicker">GROW WITH DAPANDA</p><h2>새로운 판매 기회를 만나세요.</h2><p>전체 입점업체 최대 100개 · 업체별 상품 최대 50종</p></div><a href="#/seller">입점 신청·전자계약 ↗</a></aside>
@@ -228,6 +243,11 @@
     <section id="seller" class="hidden">
       <h2>입점업체 안내</h2>
       <div class="notice"><strong>플랫폼 이용계약·전자서명·정산</strong><p>업체 계정으로 로그인하여 계약서를 확인하고 서명·저장할 수 있습니다.</p><a class="primary" href="operations.html">입점 계약·정산센터 열기 →</a></div>
+      <div class="panel">
+        <h3>찌라시 QR 연결</h3>
+        <p>도매 입점업체가 배포한 찌라시 QR은 해당 도매 사이트로, 소매 모집 찌라시 QR은 사업자 회원 가입 화면으로 연결됩니다.</p>
+        <p><a href="join/wholesale/">도매 QR 입점 사이트</a> · <a href="join/retail/">소매 사업자 가입</a> · <a href="qr-print.html">찌라시 QR 인쇄</a></p>
+      </div>
       <h3>브라우저 초안 신청</h3>
       <div class="panel">
         <p class="muted">아래 양식은 이 브라우저에만 저장되는 초안입니다. 실제 계약·심사는 입점 계약·정산센터에서 진행합니다. 전체 입점 정원은 100개, 업체별 상품 등록 한도는 50개입니다. 심사 대기 업체는 정원을 미리 사용하며 반려 시 반환됩니다.</p>
@@ -241,6 +261,7 @@
                 <option>폐업정리</option>
                 <option>제조사</option>
                 <option>도매상</option>
+                <option>소매상</option>
               </select>
             </label>
           </div>
@@ -357,6 +378,7 @@
   </nav>
   <script type="module" src="js/app.js"></script>
   <script type="module" src="js/dapanda-intro.js"></script>
+  <script type="module" src="js/login-gate.mjs"></script>
   <script type="module" src="js/dapanda-header.js"></script>
 <audio id="backgroundMusic" data-src="assets/audio/dapanda-background.mp3" loop preload="none" playsinline></audio>
   <div class="music-control" aria-label="배경음악 제어"><button type="button" data-music-toggle aria-pressed="false" aria-label="배경음악 재생">♫ 음악 켜기</button><span id="musicStatus" class="music-status" role="status" aria-live="polite"></span></div>

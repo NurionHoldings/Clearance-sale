@@ -48,6 +48,16 @@ export function visibleListings(market, selection, records = []) {
     (selection.state === 'all' || item.state === selection.state));
 }
 
+export function soldListings(market, selection, records = []) {
+  return records.filter(item => item.market === market && item.sold === true &&
+    (selection.category === 'all' || item.category === selection.category) &&
+    (selection.state === 'all' || item.state === selection.state));
+}
+
+export function luxuryBoard(params) {
+  return params.get('board') === 'sold' ? 'sold' : 'sale';
+}
+
 export function photoCaption(item) {
   return item?.actualPhoto === true ? '등록 사진 · 실제 상품 여부는 검수 기록을 따름' : '연출 이미지 · 실제 상품 사진 아님';
 }

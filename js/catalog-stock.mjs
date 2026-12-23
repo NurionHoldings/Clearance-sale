@@ -1,5 +1,7 @@
 import { liveListings } from './catalog.mjs';
 import { getJSON } from './checkout.mjs';
+import { publicListing } from './trade-pricing.mjs';
+import { currentAccount } from './trade-session.mjs';
 
 let overlay = null;
 
@@ -14,8 +16,10 @@ export async function refreshCatalogStock() {
 
 export function withLiveStock(listing) {
   const live = overlay?.[listing.id];
-  if (!live) return listing;
-  return { ...listing, qtyOnHand: live.qtyOnHand, qtyReserved: live.qtyReserved };
+  const base = live
+    ? { ...listing, ...live, qtyOnHand: live.qtyOnHand, qtyReserved: live.qtyReserved }
+    : publicListing(listing, currentAccount());
+  return base;
 }
 
 export function liveCatalogListings() {

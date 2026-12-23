@@ -66,6 +66,9 @@ test('luxury and returns orders reserve stock and stay pre-payment', async () =>
   const assigned = await f.specialty.assignDelivery(admin, order.id, {partnerName: '전문배송', deliveryFeeWon: 4000});
   assert.equal(assigned.quoteWon, 454000);
   assert.equal(assigned.paymentState, 'not_started');
+  const completed = await f.specialty.completed('luxury');
+  assert.equal(completed.products.length, 0);
+  assert.equal(completed.paymentConnected, false);
   const returnOrder = await f.specialty.placeOrder({productId: returns.id, qty: 2, recipientName: '수령인', phone: '01012345678', address: '서울 강동구 테스트로 1', consent: true});
   assert.equal(returnOrder.quoteWon, 36000);
   const cancelled = await f.specialty.cancelOrder(returnOrder.id, returnOrder.lookupToken);

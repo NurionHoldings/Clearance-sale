@@ -10,8 +10,10 @@ export function deliveryLabel(delivery){
 
 export function orderSummaryHTML(order){
  const fee=order.deliveryFeeWon??0, quote=order.quoteWon??order.goodsWon;
+ const kind=order.priceKind==='wholesale'?'도매가':'일반가';
  return `<section class="checkout-result" aria-live="polite"><h3>주문 접수 · 결제 직전</h3>
  <p>주문번호 ${esc(order.id)}</p>
+ <p>${esc(kind)} ${won(order.unitPrice)} · 수량 ${esc(order.qty)}개</p>
  <p>상품 금액 ${won(order.goodsWon)} · 배송비 ${fee?won(fee):'배차 후 확정'}</p>
  <p><strong>결제 예정 금액 ${won(quote)}</strong></p>
  <p>${esc(deliveryLabel(order.delivery))}</p>
@@ -20,9 +22,13 @@ export function orderSummaryHTML(order){
  </section>`;
 }
 
-export function checkoutFormHTML(id='checkoutForm'){
+export function checkoutFormHTML(id='checkoutForm', options={}){
+ const min=Math.max(1, Number(options.minQty)||1);
+ const wholesale=options.priceKind==='wholesale';
  return `<form id="${id}" class="checkout-form">
   <div class="fields"><label>받는 분<input name="recipientName" maxlength="40" required></label><label>휴대전화<input name="phone" maxlength="20" required placeholder="01012345678"></label></div>
+  <label>주문 수량<input name="qty" type="number" min="${min}" max="${wholesale?200:20}" step="1" value="${min}" required></label>
+  ${wholesale?`<p class="muted">도매 주문은 ${min}개 이상부터 접수합니다.</p>`:'<p class="muted">일반 주문은 일반가격으로 접수합니다.</p>'}
   <label>배송 주소<input name="address" maxlength="300" required></label>
   <label class="check"><input name="consent" type="checkbox" required> 배송을 위한 수령 정보 이용에 동의합니다. <a href="/privacy.html">개인정보처리방침</a> · <a href="/terms.html">이용약관</a></label>
   <p><button class="primary" type="submit">주문 접수</button></p>

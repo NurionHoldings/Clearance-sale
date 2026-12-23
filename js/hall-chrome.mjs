@@ -1,3 +1,4 @@
+import { refreshTradeSession } from './trade-session.mjs';
 const THEME_KEY = 'clearance-theme';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -23,6 +24,7 @@ function applyTheme(theme) {
 }
 
 applyTheme(preferredTheme());
+refreshTradeSession();
 document.getElementById('themeBtn')?.addEventListener('click', () => {
   const next = document.documentElement.dataset.appearance === 'dark' ? 'light' : 'dark';
   try { localStorage.setItem(THEME_KEY, next); } catch {}

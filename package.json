@@ -4,14 +4,15 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test:operations": "node --test tests/operations/*.test.mjs",
-    "test:preops": "node --test tests/amart.test.mjs tests/arirang.test.mjs tests/arirang-images.test.mjs tests/specialty-market.test.mjs",
+    "test:preops": "node --test tests/amart.test.mjs tests/arirang.test.mjs tests/arirang-images.test.mjs tests/specialty-market.test.mjs tests/trade.test.mjs",
     "check": "node scripts/production-gate.mjs && node scripts/arkaon-learning-check.mjs",
     "test:live": "node --test tests/live/*.test.mjs"
   },
   "dependencies": {
     "@netlify/database": "^2.0.1",
     "@netlify/identity": "^2.0.0",
-    "openai": "^7.36.0"
+    "openai": "^7.36.0",
+    "qrcode": "^1.5.4"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.2.17",

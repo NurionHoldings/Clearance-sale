@@ -6,6 +6,8 @@ export function specialtyHTTP({service,getActor}){return async req=>{
   const u=new URL(req.url),path=u.pathname.replace(/^\/specialty-api\/?/,'').split('/').filter(Boolean),s=service();
   if(req.method==='GET'){
    if(path[0]==='catalog'&&path.length===1)return json(await s.catalog(u.searchParams.get('market')||''));
+   if(path[0]==='completed'&&path.length===1)return json(await s.completed(u.searchParams.get('market')||''));
+   if(path[0]==='completed'&&path[1]&&path.length===2)return json(await s.completedProduct(path[1]));
    if(path[0]==='products'&&path[1]&&path.length===2)return json(await s.product(path[1]));
    if(path[0]==='orders'&&path[1]&&path.length===2)return json(await s.getOrder(path[1],u.searchParams.get('token')||''));
    if(path[0]==='account'&&path.length===1)return json(await s.account(await getActor()));

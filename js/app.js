@@ -18,6 +18,8 @@ import {
 } from './catalog.mjs';
 import { checkoutFormHTML, deliveryLabel, orderSummaryHTML, postJSON } from './checkout.mjs';
 import { liveCatalogListings, refreshCatalogStock, withLiveStock } from './catalog-stock.mjs';
+import { listingPriceNote, refreshTradeSession } from './trade-session.mjs';
+import { priceLabel } from './trade-pricing.mjs';
 
 const knownVendors = menswearVendors;
 const APP_KEY = 'clearance-demo-apps';
@@ -172,6 +174,10 @@ function renderProducts() {
     price.className = 'price';
     price.textContent = won(p.price);
     row.append(price);
+    const kind = document.createElement('small');
+    kind.className = 'muted';
+    kind.textContent = listingPriceNote(p);
+    row.append(kind);
     const off = discountPct(p.price, p.listPrice);
     if (off !== null) {
       const discount = document.createElement('strong');
@@ -208,6 +214,7 @@ function fillDialog(p) {
   document.getElementById('productChannel').textContent = channelLabel(p);
   document.getElementById('productVisual').innerHTML = catalogArt(p);
   document.getElementById('productDisplayPrice').textContent = won(p.price);
+  document.querySelector('.noir-detail-summary .muted').textContent = priceLabel(p) + (p.priceKind==='wholesale'?' · 도매수량 '+p.wholesaleMinQty+'개 이상':'') + ' · 주문 접수 후 결제 예정 금액을 확인합니다.';
   const discount = discountPct(p.price,p.listPrice);
   document.getElementById('productDisplayDiscount').textContent = discount===null?'':discount+'%';
   document.getElementById('productDisplayOld').textContent = p.listPrice>p.price?won(p.listPrice):'';
@@ -227,12 +234,12 @@ function fillDialog(p) {
   const box=document.getElementById('productCheckoutBox'), result=document.getElementById('productOrderResult');
   result.replaceChildren();
   if(availableQty(p)<1){box.innerHTML='<p class="notice">판매가능 수량이 없어 주문을 접수할 수 없습니다.</p>';return;}
-  box.innerHTML=checkoutFormHTML('productCheckout');
+  box.innerHTML=checkoutFormHTML('productCheckout',{minQty:p.minOrderQty||1,priceKind:p.priceKind});
   box.querySelector('#productCheckout').addEventListener('submit',async e=>{
     e.preventDefault();
     const f=new FormData(e.target);
     try{
-      const order=await postJSON('/commerce-api/orders',{listingId:p.id,qty:1,recipientName:f.get('recipientName'),phone:f.get('phone'),address:f.get('address'),consent:f.get('consent')==='on'});
+      const order=await postJSON('/commerce-api/orders',{listingId:p.id,qty:Number(f.get('qty')||1),recipientName:f.get('recipientName'),phone:f.get('phone'),address:f.get('address'),consent:f.get('consent')==='on'});
       result.innerHTML=orderSummaryHTML(order);
       box.innerHTML='<p class="notice">주문을 접수했습니다. '+deliveryLabel(order.delivery)+'</p>';
       refreshCatalogStock().then(()=>renderProducts());
@@ -408,4 +415,4 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e)
 initializeHome();
 applyTheme(preferredTheme());
 if (!location.hash) history.replaceState(null, '', '#/market');
-refreshCatalogStock().then(()=>{render();applyRoute();});
+refreshTradeSession().then(()=>refreshCatalogStock()).then(()=>{render();applyRoute();});

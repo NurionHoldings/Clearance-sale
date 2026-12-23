@@ -1,11 +1,12 @@
 import {OpsError} from '../_ops/domain.mjs';
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'};
-export function commerceHTTP({service,getActor}){return async req=>{
+export function commerceHTTP({service,getActor,getViewer}){return async req=>{
  const json=(data,status=200)=>Response.json(data,{status,headers});
  try{
   const u=new URL(req.url),path=u.pathname.replace(/^\/commerce-api\/?/,'').split('/').filter(Boolean),s=service();
+  const viewer=getViewer?await getViewer(req):null;
   if(req.method==='GET'){
-   if(path[0]==='catalog'&&path.length===1)return json(await s.catalog());
+   if(path[0]==='catalog'&&path.length===1)return json(await s.catalog(viewer));
    if(path[0]==='orders'&&path[1]&&path.length===2)return json(await s.getOrder(path[1],u.searchParams.get('token')||''));
    if(path[0]==='account'&&path.length===1)return json(await s.account(await getActor()));
   }
@@ -14,7 +15,7 @@ export function commerceHTTP({service,getActor}){return async req=>{
   if(!req.headers.get('content-type')?.startsWith('application/json'))throw new OpsError('JSON 요청이 필요합니다.',415);
   const raw=await req.text();if(raw.length>24000)throw new OpsError('요청이 너무 큽니다.',413);
   let v;try{v=JSON.parse(raw);}catch{throw new OpsError('JSON 형식 오류입니다.');}
-  if(path[0]==='orders'&&path.length===1)return json(await s.placeOrder(v),201);
+  if(path[0]==='orders'&&path.length===1)return json(await s.placeOrder(v,viewer),201);
   if(path[0]==='orders'&&path[1]&&path[2]==='cancel'&&path.length===3)return json(await s.cancelOrder(path[1],v.token));
   if(path[0]==='orders'&&path[1]&&path[2]==='delivery'&&path.length===3)return json(await s.assignDelivery(await getActor(),path[1],v));
   throw new OpsError('해당 기능을 찾을 수 없습니다.',404);

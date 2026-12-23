@@ -202,6 +202,37 @@
       "checks": [
         "scripts/production-gate.mjs"
       ],
+      "followups": [
+        {
+          "date": "2026-12-23",
+          "rule": "도매 찌라시 QR은 해당 입점 도매 사이트로, 소매 찌라시 QR은 사업자 회원 가입 후 주문으로 연결한다. 일반 회원에게는 일반가격을, 소매 사업자에게는 도매수량과 도매가를 서버에서 구분해 제시한다. 회원 저장을 브라우저 초안으로 설명하지 않는다.",
+          "implementation": [
+            "js/trade-pricing.mjs",
+            "js/trade-vendors.mjs",
+            "netlify/functions/_trade/service.mjs",
+            "docs/content-editing-audit.md"
+          ],
+          "checks": [
+            "tests/trade.test.mjs",
+            "scripts/production-gate.mjs"
+          ]
+        },
+        {
+          "date": "2026-12-23",
+          "rule": "중고명품관 거래완료는 목록 구성만 참고한다. 다른 사이트의 상품명·사진·가격·판매자 정보를 그대로 게시하지 않고, 다판다에서 결제가 확인된 거래만 표시한다. 결제 연결 전 주문을 거래완료로 표시하지 않는다.",
+          "implementation": [
+            "luxury/index.html",
+            "js/specialty-page.mjs",
+            "js/specialty-market.mjs",
+            "netlify/functions/_specialty/service.mjs",
+            "docs/content-editing-audit.md"
+          ],
+          "checks": [
+            "tests/specialty-market.test.mjs",
+            "tests/amart.test.mjs"
+          ]
+        }
+      ],
       "remaining_work": [
         "관리자·업체 인증과 수정 권한",
         "공유 DB와 이미지 저장소",

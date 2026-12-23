@@ -34,6 +34,7 @@ for (const path of ['luxury/index.html', 'return-market/index.html', 'live-acade
   const hall = read(path);
   ok(hall.includes('id="top"') && hall.includes('입점신청') && hall.includes('id="themeBtn"') && hall.includes('class="site-footer"') && hall.includes('id="sm-detail-view"'), `${path}: 기존 메뉴와 같은 상단·상세 구성이 없습니다.`);
 }
+ok(read('luxury/index.html').includes('data-board="sold"') && read('luxury/index.html').includes('거래완료'), '중고명품관 거래완료 구성이 없습니다.');
 ok(/결제대행사 연결 전/.test(html) && /주문·결제/.test(html), '결제 연결 전 고지 문구가 없습니다.');
 ok(html.includes('privacy.html') && html.includes('terms.html') && html.includes('brokerage.html'), '개인정보처리방침·이용약관·통신판매중개 고지 링크가 없습니다.');
 for (const path of ['privacy.html', 'terms.html', 'brokerage.html']) {
@@ -43,7 +44,11 @@ for (const path of ['privacy.html', 'terms.html', 'brokerage.html']) {
 }
 ok(/payment_state='not_started'/.test(read('netlify/database/migrations/20261223140000_commerce_prepay.sql')), '카탈로그 주문 결제 상태 고정이 없습니다.');
 ok(/payment_state='not_started'/.test(read('netlify/database/migrations/20261223150000_specialty_prepay.sql')) && /payment_state='not_started'/.test(read('netlify/database/migrations/20261223153000_academy_prepay.sql')), '전문관·아카데미 결제 상태 고정이 없습니다.');
-ok(read('netlify/functions/commerce.mjs').includes('/commerce-api') && read('netlify/functions/amart.mjs').includes('/amart-api') && read('netlify/functions/specialty.mjs').includes('/specialty-api') && read('netlify/functions/academy.mjs').includes('/academy-api'), '주문 API 경로가 없습니다.');
+ok(read('netlify/functions/commerce.mjs').includes('/commerce-api') && read('netlify/functions/amart.mjs').includes('/amart-api') && read('netlify/functions/specialty.mjs').includes('/specialty-api') && read('netlify/functions/academy.mjs').includes('/academy-api') && read('netlify/functions/trade.mjs').includes('/trade-api'), '주문 API 경로가 없습니다.');
+ok(html.includes('join/wholesale/') && html.includes('join/retail/') && html.includes('account.html') && html.includes('login/personal/') && html.includes('login/business/') && html.includes('id="loginGate"') && html.includes('data-price-banner'), '도매 QR·소매 가입·개인/사업자 로그인·가격 구분 안내가 없습니다.');
+for (const path of ['join/wholesale/index.html', 'join/retail/index.html', 'wholesale/index.html', 'qr-print.html', 'account.html', 'login/personal/index.html', 'login/business/index.html']) {
+  ok(read(path).includes('viewport') && /결제대행사 연결 전/.test(read(path)), `${path}: 모바일 화면과 결제 연결 전 고지가 없습니다.`);
+}
 ok(/다판다/.test(html) && /다판다/.test(readme), '다판다 브랜드 표기가 없습니다.');
 ok(/www\.다판다\.store/.test(readme + html) && /www\.다판다\.shop/.test(readme + html), '등록 도메인 안내가 없습니다.');
 ok(/assets\/dapanda-symbol\.svg/.test(html), '다판다 심볼이 연결되지 않았습니다.');
@@ -55,6 +60,7 @@ for (const listing of listings) {
   ok(listing.sellerOfRecord && listing.channel && listing.sellerId, `${listing.id}: 판매자 식별이 불완전합니다.`);
   ok(['direct', 'marketplace'].includes(listing.channel), `${listing.id}: channel이 잘못되었습니다.`);
   ok(inventoryConsistent(listing), `${listing.id}: 예약 수량이 보유 재고를 넘습니다.`);
+  ok(listing.wholesalePrice < listing.price && listing.wholesaleMinQty >= 2, `${listing.id}: 도매가·도매수량이 없습니다.`);
   ok(availableQty(listing) === Math.max(0, listing.qtyOnHand - listing.qtyReserved), `${listing.id}: 판매가능 수량 계산이 틀립니다.`);
   const snap = freezeOrderSnapshot(listing, 1);
   ok(snap.executable === false, `${listing.id}: 스냅샷이 실행 가능으로 표시됩니다.`);

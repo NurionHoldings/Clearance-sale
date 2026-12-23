@@ -24,6 +24,7 @@ function closeIntro() {
   video.pause();
   dialog.classList.remove('playing', 'cinema-playing', 'manual-play');
   if (dialog.open) dialog.close();
+  document.dispatchEvent(new CustomEvent('dapanda-intro-closed'));
   if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
 }
 function fallbackLogo(gestureRequired = false) {
