@@ -1,0 +1,10 @@
+{
+  "schema": "vip.fitting-model-lock/1",
+  "commercial_use_approved": false,
+  "weights": {
+    "model.safetensors": "REPLACE_WITH_VERIFIED_SHA256",
+    "dwpose/yolox_l.onnx": "REPLACE_WITH_VERIFIED_SHA256",
+    "dwpose/dw-ll_ucoco_384.onnx": "REPLACE_WITH_VERIFIED_SHA256"
+  },
+  "parser_cache": {}
+}
