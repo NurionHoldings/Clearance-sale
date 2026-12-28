@@ -155,11 +155,11 @@ function renderProducts() {
     const h = document.createElement('h3');
     const titleLink=document.createElement('a');titleLink.href=art.href;titleLink.textContent=p.title;titleLink.addEventListener('click',()=>{lastFocus=titleLink;lastProductId=p.id;});h.append(titleLink);
     const seller = document.createElement('p');
-    seller.className = 'muted';
+    seller.className = 'muted home-seller';
     seller.textContent = '판매자 · ' + p.sellerOfRecord;
     const stock = document.createElement('p');
-    stock.className = 'muted';
-    stock.textContent = p.condition + ' · 판매가능 ' + availableQty(p) + '개';
+    stock.className = 'muted home-stock';
+    stock.textContent = '상태 · ' + p.condition + ' · 판매가능 ' + availableQty(p) + '개';
     if (p.listPrice > p.price && p.price > 0) {
       const old = document.createElement('div');
       old.className = 'old';
@@ -175,8 +175,8 @@ function renderProducts() {
     price.textContent = won(p.price);
     row.append(price);
     const kind = document.createElement('small');
-    kind.className = 'muted';
-    kind.textContent = listingPriceNote(p);
+    kind.className = 'muted home-trade-status';
+    kind.textContent = '거래 · ' + listingPriceNote(p) + ' · 주문 접수 후 결제 연결 전';
     row.append(kind);
     const off = discountPct(p.price, p.listPrice);
     if (off !== null) {

@@ -1,0 +1,109 @@
+{
+  "schema_version": "dapanda.repository-lesson/v1",
+  "id": "dapanda-home-001-2026-12-28",
+  "project": "NurionHoldings/Clearance-sale",
+  "work_order": "DAPANDA-HOME-001",
+  "requested_by": "Eternion",
+  "recorded_at": "2026-12-28",
+  "adoption": "repository_guidance_and_ci",
+  "runtime_ingestion": "not_connected",
+  "model_training": "not_performed",
+  "improvement_claim": "not_evaluated",
+  "branch": "terra/dapanda-home-001",
+  "base_head": "3fa51fbce233d17cc1280cd6b340386455201165",
+  "scope": {
+    "technical_approval": "Terra isolated development only",
+    "production_deploy_and_merge": "HOLD",
+    "live_commerce": "HOLD",
+    "product_implement_hold": "maintained"
+  },
+  "changed_files": [
+    "index.html",
+    "js/login-gate.mjs",
+    "js/app.js",
+    "js/photo-library.mjs",
+    "assets/photos/sources.json",
+    "assets/photos/returns.webp",
+    "assets/photos/academy.webp",
+    "return-market/index.html",
+    "live-academy/index.html",
+    "assets/home.css",
+    "assets/photography.css",
+    "assets/market-noir.css",
+    "assets/specialty-home.css",
+    "tests/specialty-market.test.mjs",
+    "docs/content-editing-audit.md",
+    "intent_DNA/lessons/dapanda-home-001-2026-12-28.json"
+  ],
+  "unchanged_by_design": [
+    "js/background-music.js",
+    "assets/background-music.css",
+    "js/dapanda-intro.js",
+    "assets/video/dapanda-entry.mp4",
+    "trade auth, permission, and payment logic",
+    "PR #25 mobile intro video",
+    "PR #26 music continuity and collapsible control"
+  ],
+  "implementation": {
+    "home_menu": "홈 상단 메뉴에서 전문관 링크를 빼고, 본문 전문관 카드가 중고명품관·반품마켓·라이브아카데미 진입을 담당한다. 전문관 내부 화면의 상단 메뉴는 유지한다.",
+    "guest_flow": "기존 진입영상은 유지한다. 비회원은 영상 다음 홈을 바로 둘러본다. 로그인 창, 개인·사업자 로그인 화면, 일반가·도매가 구분은 유지한다.",
+    "images": "반품마켓은 Pexels 6170405 물류 상자 확인 장면, 라이브아카데미는 Pexels 4331578 강의용 마이크를 사용한다. 화면에는 연출 이미지이며 실제 상품·시설·수업 사진이 아님을 표시한다.",
+    "readability": "상품 카드에 판매자, 상태·판매가능 수량, 거래 상태를 구분해 표시하고 글자 크기와 대비를 높였다. 상세 사실 영역은 14px를 유지한다. 판매자·재고·거래 상태 글자색은 화면모드 변수 --noir-ink를 사용한다.",
+    "mobile_header_and_music": "390px에서 헤더를 한 줄로 두고 메뉴는 가로 스크롤한다. 음악 버튼은 하단 탐색 위에 두고, 홈 본문 오른쪽에 여백을 두어 카드와 버튼을 가리지 않게 했다. 음악 재생·정지 로직은 수정하지 않았다."
+  },
+  "local_checks": [
+    "npm run test:operations 10/10 PASS",
+    "npm run test:live 15/15 PASS",
+    "npm run build PASS",
+    "node scripts/production-gate.mjs PASS (pre-payment only)",
+    "demo-gate catalog tests 32/32 PASS",
+    "node scripts/arkaon-learning-check.mjs PASS: 3 lessons, 16 sourced photos",
+    "CLEARANCE_PRODUCTION_RELEASE=1 production-gate PASS",
+    "CLEARANCE_PAID_RELEASE=1 production-gate FAIL as expected",
+    "browser 1440: no horizontal overflow, home header without hall duplicates, 23 products, 12 categories, specialty editorial images",
+    "browser 768: no horizontal overflow, header 112px with theme wrap, specialty cards visible",
+    "browser 390: header 61px nowrap, login reachable by nav scroll, product seller/stock/trade readable, music button clear of cards",
+    "AUDIT-FIX A01: light and dark product seller/stock/trade colors use --noir-ink at 1440, 768, 390; light contrast 13.98:1, dark contrast 17.59:1",
+    "guest intro skip: home opens without login gate; login pages remain",
+    "slacks URL filter shows 1 product; denim empty state shown; detail close returns to slacks",
+    "return-market and live-academy keep hall header menus and editorial hero captions",
+    "music toggle: play then stop works after local audio assembly; js/background-music.js unchanged"
+  ],
+  "github_ci": "not_run",
+  "audit_fix": {
+    "work_order": "DAPANDA-HOME-001-A01",
+    "alias": "DAPANDA-HOME-001-AUDIT-FIX",
+    "defect": "P1 light-theme product seller, stock, and trade-status text used a fixed light color #efe8d8",
+    "cause": "HOME-001 raised product-card contrast for the dark noir skin with a hardcoded light ink. The same rule applied on the light appearance, so seller, stock, and trade-status text sat near the light background. Previous verification screenshots were dark-theme only.",
+    "fix": "assets/market-noir.css now sets .home-seller, .home-stock, and .home-trade-status to var(--noir-ink). Dark appearance keeps light ink; light appearance uses dark ink. Login, price, stock, order, and payment logic were not changed.",
+    "changed_files": [
+      "assets/market-noir.css",
+      "docs/content-editing-audit.md",
+      "intent_DNA/lessons/dapanda-home-001-2026-12-28.json"
+    ],
+    "verification": [
+      "CSS rule now uses var(--noir-ink); hardcoded #efe8d8 removed",
+      "computed light 1440/768/390: seller/stock/trade rgb(36,34,29) on rgb(244,240,232), contrast 13.98:1",
+      "computed dark 1440/768/390: seller/stock/trade rgb(245,242,233) on rgb(11,11,10), contrast 17.59:1",
+      "previous light defect color #efe8d8 on #f4f0e8 was 1.07:1",
+      "browser screenshots: 1440/768/390 light and dark product cards",
+      "npm run test:operations 10/10 PASS",
+      "npm run test:live 15/15 PASS",
+      "demo-gate catalog tests 32/32 PASS",
+      "npm run build PASS",
+      "node scripts/production-gate.mjs PASS (pre-payment only)",
+      "node scripts/arkaon-learning-check.mjs PASS",
+      "js/app.js and js/login-gate.mjs unchanged in A01",
+      "GitHub CI not run; commit/push not performed"
+    ]
+  },
+  "unresolved": [
+    "운영 배포, main 병합, 실제 상거래 개통은 HOLD",
+    "결제대행사 연결 전이라 주문은 접수·결제 직전에서 멈춘다",
+    "라이브아카데미 과정 시드 사진 키는 이번 범위에서 바꾸지 않았다. 공개 과정 목록은 비어 있다",
+    "768px와 1440px에서는 떠 있는 음악 버튼이 스크롤 중 일부 배너 위를 지나갈 수 있다. 음악 기능 파일은 수정하지 않았다",
+    "로컬 정적 서버 검증용으로 media-source에서 조립한 assets/audio/dapanda-background.mp3는 소스 변경이 아니다",
+    "GitHub CI는 에테르니언 최종 감사 이후에만 실행한다"
+  ],
+  "assessment_limit": "이 기록은 Terra 격리 개발과 로컬 검증이다. 운영 반영, 서버 저장, 다른 기기 공유, 모델 학습, Foundry 수신을 의미하지 않는다."
+}

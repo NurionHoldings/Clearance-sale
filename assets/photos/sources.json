@@ -113,6 +113,22 @@
       "source": "https://www.pexels.com/photo/8470252/",
       "license": "https://www.pexels.com/license/",
       "bytes": 61830
+    },
+    {
+      "key": "returns",
+      "id": 6170405,
+      "file": "assets/photos/returns.webp",
+      "source": "https://www.pexels.com/photo/6170405/",
+      "license": "https://www.pexels.com/license/",
+      "bytes": 15408
+    },
+    {
+      "key": "academy",
+      "id": 4331578,
+      "file": "assets/photos/academy.webp",
+      "source": "https://www.pexels.com/photo/4331578/",
+      "license": "https://www.pexels.com/license/",
+      "bytes": 33008
     }
   ]
 }

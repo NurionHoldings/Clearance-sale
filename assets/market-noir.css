@@ -63,13 +63,14 @@
 :root[data-skin="noir"][data-appearance] #products .details{padding:17px 1px 0;gap:7px}
 :root[data-skin="noir"][data-appearance] #products .tag{color:var(--noir-gold);font-size:11px;background:transparent}
 :root[data-skin="noir"][data-appearance] #products .details h3{font-size:19px;line-height:1.5;font-weight:600;letter-spacing:-.025em}
-:root[data-skin="noir"][data-appearance] #products .details .muted{color:var(--noir-muted);font-size:12px}
+:root[data-skin="noir"][data-appearance] #products .details .muted{color:var(--noir-muted);font-size:13px;line-height:1.65}
+:root[data-skin="noir"][data-appearance] #products .details .home-seller,:root[data-skin="noir"][data-appearance] #products .details .home-stock,:root[data-skin="noir"][data-appearance] #products .details .home-trade-status{color:var(--noir-ink);font-weight:550}
 :root[data-skin="noir"][data-appearance] #products .details .old{color:var(--noir-muted);padding-top:3px;font-size:12px}
 :root[data-skin="noir"][data-appearance] #products .price{font-size:27px;letter-spacing:-.04em;color:var(--noir-ink);font-weight:750}
 :root[data-skin="noir"][data-appearance] #products .row{justify-content:flex-start;align-items:baseline;gap:12px}
 :root[data-skin="noir"][data-appearance] #products .row strong{font-size:16px;color:var(--noir-gold)}
 :root[data-skin="noir"][data-appearance] #products .details>button{background:var(--noir-surface);color:var(--noir-ink);border:1px solid var(--noir-line);font-size:13px;border-radius:8px;min-height:44px}
-:root[data-skin="noir"][data-appearance] #products .home-sample-label{background:#141411d9;color:#f0e8ce;padding:4px 8px;font-size:10px;bottom:10px;right:10px}
+:root[data-skin="noir"][data-appearance] #products .home-sample-label{background:#141411e6;color:#f4ecd4;padding:5px 8px;font-size:12px;font-weight:650;bottom:10px;right:10px}
 :root[data-skin="noir"][data-appearance] .home-seller-invite{background:var(--noir-soft);border-color:var(--noir-line);padding:32px;margin-top:55px}
 :root[data-skin="noir"][data-appearance] .home-seller-invite :where(p:not(.home-kicker),a){color:var(--noir-muted)}
 :root[data-skin="noir"][data-appearance] .home-seller-invite>a{border-color:var(--noir-gold);color:var(--noir-gold)}
@@ -173,7 +174,7 @@
  :root[data-skin="noir"][data-appearance] #products .art{aspect-ratio:1.35}
  :root[data-skin="noir"][data-appearance] #products .details{padding:15px 1px 0}
  :root[data-skin="noir"][data-appearance] #products .details h3{font-size:19px}
- :root[data-skin="noir"][data-appearance] #products .details .muted{font-size:12px}
+ :root[data-skin="noir"][data-appearance] #products .details .muted{font-size:13px}
  :root[data-skin="noir"][data-appearance] #products .price{font-size:28px}
  :root[data-skin="noir"][data-appearance] #market #resultStatus{max-width:45%;font-size:10px}
  :root[data-skin="noir"][data-appearance] .mw-card-art{aspect-ratio:1.2}
@@ -189,9 +190,17 @@
 /* Printed signed contracts and billing statements remain ink-friendly. */
 @media print{:root[data-skin="noir"][data-appearance],:root[data-skin="noir"][data-appearance] body,:root[data-skin="noir"][data-appearance] #invoicePrint{background:#fff!important;color:#111!important;color-scheme:light}}
 @media(max-width:760px){
- :root[data-skin="noir"][data-appearance] body>header{height:auto;min-height:0}
+ :root[data-skin="noir"][data-appearance] body>header{height:auto;min-height:0;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px}
+ :root[data-skin="noir"][data-appearance] .brand-group{width:auto;height:auto;flex:0 0 auto}
+ :root[data-skin="noir"][data-appearance] .brand{width:118px;height:auto}
+ :root[data-skin="noir"][data-appearance] #top nav{width:auto;flex:1 1 auto;min-width:0;padding:0;flex-wrap:nowrap;overflow-x:auto}
  :root[data-skin="noir"][data-appearance] .brand-group #headerLogoToggle{width:32px;min-width:32px;height:32px;font-size:0;white-space:nowrap;flex-shrink:0;padding:3px}
  :root[data-skin="noir"][data-appearance] header nav [data-view=market],:root[data-skin="noir"][data-appearance] header nav [data-view=arirang],:root[data-skin="noir"][data-appearance] header nav .live-header-link{display:inline-flex;align-items:center;justify-content:center}
+ :root[data-skin="noir"][data-appearance] main{padding-bottom:148px}
+ :root[data-skin="noir"][data-appearance] body:has(.music-control) main{padding-right:96px}
+ :root[data-skin="noir"][data-appearance] .music-control{right:8px;bottom:calc(74px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 16px)}
+ :root[data-skin="noir"][data-appearance] .music-control button{min-height:40px;padding:8px 12px;font-size:11px}
+ :root[data-skin="noir"][data-appearance] .home-products-heading,:root[data-skin="noir"][data-appearance] #categories,:root[data-skin="noir"][data-appearance] #products{scroll-margin-top:88px}
 }
 :root[data-skin="noir"][data-appearance] #productDialog{width:min(1100px,calc(100vw - 36px));max-height:calc(100dvh - 36px);padding:0}
 :root[data-skin="noir"][data-appearance] #productDialog .dialog-body{padding:25px}
@@ -207,7 +216,7 @@
 .noir-detail-price strong{font-size:33px;letter-spacing:-.04em;line-height:1.5}
 .noir-detail-price>span{font-size:23px;color:var(--noir-gold);font-weight:700}
 .noir-detail-price s{font-size:13px;color:var(--noir-muted)}
-:root[data-skin="noir"][data-appearance] #productFacts{font-size:13px;grid-template-columns:110px minmax(0,1fr);border-block:1px solid var(--noir-line);padding-block:18px;gap:13px}
+:root[data-skin="noir"][data-appearance] #productFacts{font-size:14px;grid-template-columns:110px minmax(0,1fr);border-block:1px solid var(--noir-line);padding-block:18px;gap:13px}
 :root[data-skin="noir"][data-appearance] #productLiability{font-size:12px;line-height:1.8}
 @media(max-width:700px){:root[data-skin="noir"][data-appearance] #productDialog{width:calc(100vw - 18px);max-height:calc(100dvh - 18px)}:root[data-skin="noir"][data-appearance] #productDialog .dialog-body{padding:17px}.noir-detail-layout{grid-template-columns:minmax(0,1fr);gap:23px}:root[data-skin="noir"][data-appearance] #productTitle{font-size:25px}.noir-detail-kicker{font-size:9px}#productDialog .dialog-head button{font-size:11px;padding-inline:10px}.noir-detail-price strong{font-size:30px}}
 

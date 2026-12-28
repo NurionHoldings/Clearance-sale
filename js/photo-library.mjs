@@ -12,7 +12,8 @@ const labels = {
  knit:'접힌 니트의 질감', fashion:'옷걸이에 정리된 의류', shoes:'브라운 가죽 구두',
  bag:'브라운 가죽 가방', watch:'가죽 스트랩 시계', jewelry:'주얼리 스타일링',
  appliances:'가전이 배치된 주방과 거실', furniture:'가죽 소파', kitchen:'주방용품',
- food:'신선한 과일과 채소', sports:'운동용 덤벨', shirt:'옷걸이에 걸린 셔츠', coat:'걸려 있는 베이지 코트', tools:'수공구가 담긴 공구함'
+ food:'신선한 과일과 채소', sports:'운동용 덤벨', shirt:'옷걸이에 걸린 셔츠', coat:'걸려 있는 베이지 코트', tools:'수공구가 담긴 공구함',
+ returns:'상자를 확인하는 물류 장면', academy:'강의용 마이크'
 };
 export function photo(key, eager = false) {
  if (!Object.hasOwn(labels,key)) return '';

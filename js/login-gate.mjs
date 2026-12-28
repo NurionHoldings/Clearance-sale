@@ -25,7 +25,8 @@ async function maybeShowGate() {
     markDone();
     return;
   }
-  if (typeof dialog.showModal === 'function' && !dialog.open) dialog.showModal();
+  // 비회원은 진입영상 다음 홈을 바로 둘러본다. 로그인 창·가격 정책은 그대로 둔다.
+  markDone();
 }
 
 dialog?.querySelector('[data-login-browse]')?.addEventListener('click', closeGate);

@@ -50,9 +50,13 @@ test('home and hall pages expose specialty menus without paid checkout phrases',
   }
   const main = readFileSync('index.html', 'utf8');
   const primary = main.match(/<nav aria-label="주요 메뉴">[\s\S]*?<\/nav>/)[0];
-  assert(primary.includes('href="luxury/"') && primary.includes('중고명품관'));
-  assert(primary.includes('href="return-market/"') && primary.includes('반품마켓'));
-  assert(primary.includes('href="live-academy/"') && primary.includes('라이브아카데미'));
+  const specialty = main.match(/<section class="specialty-entries"[\s\S]*?<\/section>/)[0];
+  assert(!primary.includes('href="luxury/"') && !primary.includes('href="return-market/"') && !primary.includes('href="live-academy/"'));
+  assert(specialty.includes('href="luxury/"') && specialty.includes('중고명품관'));
+  assert(specialty.includes('href="return-market/"') && specialty.includes('반품마켓'));
+  assert(specialty.includes('href="live-academy/"') && specialty.includes('라이브아카데미'));
+  assert(specialty.includes('assets/photos/returns.webp') && specialty.includes('assets/photos/academy.webp'));
+  assert(specialty.includes('연출 이미지'));
   assert(!main.includes('hall-menu-row'));
   for (const path of ['luxury/index.html', 'return-market/index.html', 'live-academy/index.html']) {
     const hall = readFileSync(path, 'utf8');
