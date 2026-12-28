@@ -1,0 +1,25 @@
+{
+  "schema_version": "dapanda.repository-lesson/v1",
+  "id": "dapanda-merchant-image-001-2026-12-28",
+  "project": "NurionHoldings/Clearance-sale",
+  "base_head": "fd5ae036f2ec5abd6ac48707c997c550f2f91974",
+  "recorded_at": "2026-12-28",
+  "adoption": "isolated_candidate_only",
+  "runtime_ingestion": "not_connected",
+  "model_training": "not_performed",
+  "improvement_claim": "not_evaluated",
+  "lessons": [
+    {
+      "id": "merchant-own-public-photo",
+      "problem": "Existing static seller identities cannot be equated with server merchant UUIDs.",
+      "rule": "Use public approved operations catalog filtered by server merchant UUID; only verified owner can replace the representative image. A public response uses actual DB bytes and must not rely on localStorage.",
+      "implementation": ["seller-shop/index.html","js/seller-shop.mjs","assets/seller-shop.css","src/operations.js","netlify/functions/_ops/catalog.mjs","netlify/functions/_ops/http.mjs","netlify/functions/_ops/representative-jpeg.mjs","scripts/build.mjs"],
+      "checks": ["tests/operations/merchant-photo.test.mjs"],
+      "rights": "Explicit usage-rights confirmation and audit hash; not independent copyright review.",
+      "unverified": ["full browser regression","actual Identity","production DB","full build","remote CI","production deployment"]
+    }
+  ],
+  "product_implement_hold": "maintained",
+  "commit": null,
+  "deployment": null
+}

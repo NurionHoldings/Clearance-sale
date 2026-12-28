@@ -1,6 +1,7 @@
 import {markets, filters, visibleListings, soldListings, luxuryBoard} from './specialty-market.mjs';
 import {checkoutFormHTML, orderSummaryHTML, deliveryLabel, postJSON, getJSON} from './checkout.mjs';
 import {hallReturnNav} from './hall-chrome.mjs';
+import {displayPhotoCaption} from './photo-library.mjs';
 
 const market = document.body.dataset.specialty;
 const config = markets[market];
@@ -80,8 +81,8 @@ function renderList() {
   result.dataset.state = sel.state;
   result.dataset.board = soldBoard ? 'sold' : 'sale';
   listBox.innerHTML = list.map(item => soldBoard
-    ? `<a class="sm-product sm-sold" href="${esc(detailURL(item.id, sel, 'sold'))}" data-product="${esc(item.id)}"><figure><img src="../assets/photos/${esc(item.photoKey)}.webp" alt="" width="640" height="640"><span class="sm-sold-stamp">거래완료</span><small>${esc(item.photoCaption)}</small></figure><div><strong>${esc(item.title)}</strong><span>${esc(config.categories[item.category])} · ${esc(config.states[item.state])}</span><span>다판다 거래완료</span></div></a>`
-    : `<a class="sm-product" href="${esc(detailURL(item.id, sel))}" data-product="${esc(item.id)}"><figure><img src="../assets/photos/${esc(item.photoKey)}.webp" alt="" width="640" height="640"><small>${esc(item.photoCaption)}</small></figure><div><strong>${esc(item.title)}</strong><span>${esc(config.categories[item.category])} · ${esc(config.states[item.state])}</span><span>${won(item.price)} · 판매가능 ${item.available}개</span></div></a>`
+    ? `<a class="sm-product sm-sold" href="${esc(detailURL(item.id, sel, 'sold'))}" data-product="${esc(item.id)}"><figure><img src="../assets/photos/${esc(item.photoKey)}.webp" alt="" width="640" height="640"><span class="sm-sold-stamp">거래완료</span></figure><div><span class="muted">${esc(displayPhotoCaption(item.photoCaption))}</span><strong>${esc(item.title)}</strong><span>${esc(config.categories[item.category])} · ${esc(config.states[item.state])}</span><span>다판다 거래완료</span></div></a>`
+    : `<a class="sm-product" href="${esc(detailURL(item.id, sel))}" data-product="${esc(item.id)}"><figure><img src="../assets/photos/${esc(item.photoKey)}.webp" alt="" width="640" height="640"></figure><div><span class="muted">${esc(displayPhotoCaption(item.photoCaption))}</span><strong>${esc(item.title)}</strong><span>${esc(config.categories[item.category])} · ${esc(config.states[item.state])}</span><span>${won(item.price)} · 판매가능 ${item.available}개</span></div></a>`
   ).join('');
 }
 
@@ -165,7 +166,7 @@ async function renderDetail(id) {
   const soldItem = board() === 'sold' || item.sold === true;
   detailView.innerHTML = `<nav class="sm-crumb" aria-label="현재 위치"><a href="../#/market">홈</a> / <a href="${esc(listURL({category:'all', state:'all'}))}">${esc(config.title)}</a> / <a href="${esc(listURL({category:item.category, state:'all'}))}">${esc(trail)}</a> / ${esc(item.title)}</nav>
   <article class="sm-detail-layout">
-    <figure class="sm-detail-gallery"><img src="../assets/photos/${esc(item.photoKey)}.webp" alt="${esc(item.title)} · 연출 이미지" width="640" height="640"><figcaption>${esc(item.photoCaption)}</figcaption></figure>
+    <figure class="sm-detail-gallery"><img src="../assets/photos/${esc(item.photoKey)}.webp" alt="${esc(item.title)}" width="640" height="640"><figcaption>${esc(displayPhotoCaption(item.photoCaption))}</figcaption></figure>
     <section class="sm-detail-copy">
       <p class="sm-eyebrow">${esc(config.title)} · ${soldItem ? '거래완료' : '상품 상세'}</p>
       <h1 tabindex="-1">${esc(item.title)}</h1>

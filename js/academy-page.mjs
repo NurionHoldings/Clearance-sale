@@ -1,5 +1,6 @@
 import {getJSON, postJSON} from './checkout.mjs';
 import {hallReturnNav} from './hall-chrome.mjs';
+import {displayPhotoCaption} from './photo-library.mjs';
 
 const TRACKS = {all: '전체', host: '라이브 진행', ops: '방송 운영', studio: '스튜디오 실습'};
 const count = document.querySelector('#sm-count');
@@ -57,7 +58,7 @@ function renderList() {
   count.textContent = '등록 과정 ' + list.length + '개';
   notice.textContent = (track === 'all' ? '전체 과정' : TRACKS[track]) + (list.length ? ' — 공개된 과정입니다.' : ' — 현재 등록된 공개 과정이 없습니다.');
   document.querySelector('#sm-results .sm-empty').hidden = list.length > 0;
-  listBox.innerHTML = list.map(item => `<a class="sm-product" href="${esc(detailURL(item.id, track))}" data-course="${esc(item.id)}"><figure><img src="../assets/photos/${esc(item.photoKey)}.webp" alt="" width="640" height="640"><small>${esc(item.photoCaption)}</small></figure><div><strong>${esc(item.title)}</strong><span>${esc(item.trackLabel)}</span><span>${won(item.tuitionWon)} · 남은 정원 ${item.available}명</span></div></a>`).join('');
+  listBox.innerHTML = list.map(item => `<a class="sm-product" href="${esc(detailURL(item.id, track))}" data-course="${esc(item.id)}"><figure><img src="../assets/photos/${esc(item.photoKey)}.webp" alt="" width="640" height="640"></figure><div><span class="muted">${esc(displayPhotoCaption(item.photoCaption))}</span><strong>${esc(item.title)}</strong><span>${esc(item.trackLabel)}</span><span>${won(item.tuitionWon)} · 남은 정원 ${item.available}명</span></div></a>`).join('');
 }
 
 async function loadCourses() {
@@ -84,7 +85,7 @@ async function renderDetail(id) {
   }
   detailView.innerHTML = `<nav class="sm-crumb" aria-label="현재 위치"><a href="../#/market">홈</a> / <a href="${esc(listURL('all'))}">라이브아카데미</a> / <a href="${esc(listURL(item.track))}">${esc(item.trackLabel)}</a> / ${esc(item.title)}</nav>
   <article class="sm-detail-layout">
-    <figure class="sm-detail-gallery"><img src="../assets/photos/${esc(item.photoKey)}.webp" alt="${esc(item.title)} · 연출 이미지" width="640" height="640"><figcaption>${esc(item.photoCaption)}</figcaption></figure>
+    <figure class="sm-detail-gallery"><img src="../assets/photos/${esc(item.photoKey)}.webp" alt="${esc(item.title)}" width="640" height="640"><figcaption>${esc(displayPhotoCaption(item.photoCaption))}</figcaption></figure>
     <section class="sm-detail-copy">
       <p class="sm-eyebrow">라이브아카데미 · 과정 상세</p>
       <h1 tabindex="-1">${esc(item.title)}</h1>

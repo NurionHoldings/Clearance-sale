@@ -58,12 +58,12 @@ async function refreshCatalog(){
 }
 
 export async function renderArirang(){
- const seq=++renderSeq,root=document.getElementById('arirang'),path=location.hash.split('?')[0],parts=path.split('/');
+ const seq=++renderSeq,root=document.getElementById('arirang'),routeHash=location.hash,path=routeHash.split('?')[0],parts=path.split('/');
  const isCart=parts[2]==='cart',isDetail=parts[2]==='product';
  root.innerHTML=`${top()}<p class="ar-demo">가까운 입점마트를 확인하고 있습니다.</p>`;
  await refreshCatalog();
  if(isCart)await refreshLastOrder();
- if(seq!==renderSeq)return;
+ if(seq!==renderSeq||location.hash!==routeHash)return;
  root.innerHTML=`${top()}${regionBar()}${storeBar()}${notice()}${detailNavigation(isCart||isDetail?previousFoodURL(isCart):'#/market')}${isCart?cart():isDetail?detail(parts[3]):hero()+strategy()+listing(foodState(params()))}<p id="arFeedback" class="ar-feedback" role="status" aria-live="polite"></p>${isCart?'':basketDock()}<p class="ar-endnote">A마트 · 가까운 입점마트 연결 장보기<br>입점업체 전체 최대 100개 · 업체별 상품 최대 50종 (다판다 공통 기준)${status?`<br>공개 매장 ${status.stores}곳 · 판매 상품 ${status.products}종`:''}</p>`;
  document.title='A마트 | 다판다 가까운 마트 장보기';
  const feedback=text=>{root.querySelector('#arFeedback').textContent=text;};

@@ -1,6 +1,7 @@
 import {OpsError,id,hash,text,uuid,validateProfile,terms,contractText,calculate,integer,stable} from './domain.mjs';
 import {catalogOperations} from './catalog.mjs';
 import {admissionOperations} from './admissions.mjs';
+import {vendorLinkOperations} from './vendor-links.mjs';
 import {designerPageEdit} from './designer-edit.mjs';
 export function createOperations(pool,{clock=()=>new Date()}={}){
  const q=(c,s,p=[])=>c.query(s,p), one=async(c,s,p=[])=>(await q(c,s,p)).rows[0];
@@ -29,6 +30,7 @@ export function createOperations(pool,{clock=()=>new Date()}={}){
  if(calc.totals.payable<=0)blockers.push('지급 가능액이 0원 이하입니다. 다음 거래와 합산하거나 차기 정산으로 이월하세요.');
  return {engine:'arkaon-rule-review/v1',decision:blockers.length?'HOLD':'READY_FOR_ADMIN_APPROVAL',blockers,suggestions:['계약 버전·요율·부가세·PG 실비를 원증빙과 대조하세요.','미지급 환불은 원거래 연결 및 기정산 여부를 확인하세요.','요율·특약 불일치는 새 계약 발행 후 해당 계약에 맞는 거래로 정리하세요.'],calculation:calc,contentHash:b.content_hash,checkedAt:clock().toISOString(),actualTransfer:false};}
  return {
+ ...vendorLinkOperations({pool,tx,login,admin,merchant,audit}),
  ...catalogOperations({pool,editDesignerPage,login,admin,merchant,audit}),
  ...admissionOperations({pool,tx,editDesignerPage,login,admin,audit}),
  async overview(a){login(a);const ms=(await q(pool,a.admin?'SELECT id,owner_id,data,verified,payout_reference,revision,created_at FROM ops_merchants ORDER BY created_at LIMIT 100':'SELECT id,owner_id,data,verified,payout_reference,revision,created_at FROM ops_merchants WHERE owner_id=$1',a.admin?[]:[a.id])).rows;

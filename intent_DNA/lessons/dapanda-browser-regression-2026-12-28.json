@@ -1,0 +1,106 @@
+{
+  "schema_version": "dapanda.repository-lesson/v1",
+  "id": "dapanda-browser-regression-2026-12-28",
+  "project": "NurionHoldings/Clearance-sale",
+  "base_head": "fd5ae036f2ec5abd6ac48707c997c550f2f91974",
+  "prior_candidate": "DAPANDA-MERCHANT-IDENTITY-LINK-V1",
+  "recorded_at": "2026-12-28",
+  "adoption": "isolated_candidate_only",
+  "runtime_ingestion": "not_connected",
+  "model_training": "not_performed",
+  "improvement_claim": "not_evaluated",
+  "scope": {
+    "approved": "isolated browser regression and independent audit only",
+    "excluded": [
+      "live Netlify Identity authentication",
+      "production data or configuration change",
+      "real order or external communication",
+      "commit push PR remote CI merge deploy"
+    ]
+  },
+  "lessons": [
+    {
+      "id": "route-and-dom-readiness",
+      "problem": "Asynchronous route canonicalization and duplicate catalog rendering caused stale DOM, link and image races; A-mart final category focus ran before rendering.",
+      "rule": "Render the selected initial route once, wait for a current asynchronous view before scrolling/focus; assert exact URL and newly rendered semantic state; decode every relevant image and verify connectivity/natural dimensions; never replace assertions with sleeps.",
+      "implementation": [
+        "js/app.js",
+        "js/arirang-page.js"
+      ],
+      "checks": [
+        "tests/arirang-browser.cjs",
+        "tests/home-browser.cjs",
+        "tests/menswear-browser.cjs",
+        "tests/navigation-browser.cjs",
+        "tests/showcase-browser.cjs"
+      ],
+      "evidence": [
+        "arirang-browser.log",
+        "home-browser.log",
+        "menswear-browser.log",
+        "navigation-browser.log",
+        "showcase-browser.log"
+      ]
+    },
+    {
+      "id": "empty-path-live-api-local-fixture",
+      "problem": "Empty menswear showcase had malformed link interpolation; stale static-server A-mart test did not expose the real HTTP routes or current UUIDs; viewport order stock was shared.",
+      "rule": "Click both expected empty-state links and assert canonical destination; run A-mart against loopback PGlite, choose region, validate dynamic product UUID and cart return path; independent database seed per order-writing viewport, no weakening of stock checks.",
+      "implementation": [
+        "js/menswear-page.js",
+        "tests/browser-preops.cjs"
+      ],
+      "checks": [
+        "tests/arirang-browser.cjs",
+        "tests/return-controls-browser.cjs",
+        "tests/showcase-browser.cjs"
+      ],
+      "evidence": [
+        "arirang-browser-first-fail.log",
+        "arirang-browser.log",
+        "return-controls-browser.log",
+        "showcase-browser.log"
+      ]
+    },
+    {
+      "id": "modal-user-control",
+      "problem": "Unchanged Asia logo spec tried pressing background intro button while current modal shown.",
+      "rule": "Assert modal visible after intro start and hidden after visible skip control clicked; validate aria-pressed reset; respect reduced motion.",
+      "implementation": [],
+      "checks": [
+        "tests/asia-logo.spec.mjs"
+      ],
+      "evidence": [
+        "asia-logo-spec.log",
+        "asia-logo-spec-retest.log"
+      ]
+    }
+  ],
+  "validation": {
+    "fixed_browser_scripts": "6/6 PASS; 25 viewport runs",
+    "existing_browser_scripts": "8/8 PASS",
+    "integrated_vendor_browser": "7 verification groups PASS; real built SDK with localhost synthetic Identity only",
+    "asia_logo": "7/7 combined across original run 6 PASS and targeted corrected test 1 PASS; temporary runner import mapped to installed playwright/test; no product changes",
+    "operations": "24/24",
+    "live": "15/15",
+    "catalog_preops": "33/33",
+    "node_total": "72/72",
+    "build": "PASS",
+    "syntax": "PASS 111 JS/CJS/MJS files and final Asia spec",
+    "learning": "PASS",
+    "production_gate": "PASS",
+    "prepayment_release_gate": "PASS",
+    "paid_release_gate": "EXPECTED_FAIL rc=1",
+    "live_identity": "NOT EXECUTED, user approved regression/audit only",
+    "first_failures": {
+      "arirang": "first 2 viewport PASS then limited fixture stock after local reservation; fresh fixture each viewport 4/4",
+      "asia_logo": "6/7 original assertions; visible modal close control corrected, targeted 1/1"
+    }
+  },
+  "commit": null,
+  "remote_ci": "not_started",
+  "deployment": null,
+  "main_merge": false,
+  "production_migration": false,
+  "product_implement_hold": "maintained"
+}

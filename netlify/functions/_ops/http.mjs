@@ -1,8 +1,21 @@
 import {OpsError,uuid,text,documentHTML} from './domain.mjs';
 import {catalogPhotoResponse} from './catalog.mjs';
-import {MAX_CATALOG_EDIT_BODY} from '../../../js/catalog-photos.mjs';
+import {MAX_CATALOG_EDIT_BODY,MAX_CATALOG_PHOTO_BASE64} from '../../../js/catalog-photos.mjs';
 export function actorFromUser(user){if(!user?.id)return null;return {id:String(user.id),email:String(user.email||''),verified:Boolean(user.confirmedAt),admin:Array.isArray(user.roles)&&user.roles.includes('dapanda-admin')};}
 const headers={'Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"};
+const MAX_REPRESENTATIVE_BODY=MAX_CATALOG_PHOTO_BASE64+1024;
+async function representativeBody(req){
+ if(Number(req.headers.get('content-length')||0)>MAX_REPRESENTATIVE_BODY) throw new OpsError('사진 요청이 너무 큽니다.',413);
+ if(!req.body) throw new OpsError('JSON 요청이 필요합니다.',400);
+ const reader=req.body.getReader();const chunks=[];let length=0;
+ try{
+  for(;;){const {done,value}=await reader.read();if(done)break;length+=value.byteLength;
+   if(length>MAX_REPRESENTATIVE_BODY){await reader.cancel();throw new OpsError('사진 요청이 너무 큽니다.',413);}
+   chunks.push(Buffer.from(value));
+  }
+ }finally{reader.releaseLock();}
+ try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks,length)));}catch{throw new OpsError('JSON 형식 오류입니다.');}
+}
 export function operationsHTTP({getActor,service,aiReview=async()=>{throw new OpsError('AI 모델 연결 전입니다. 규칙 검증 결과를 사용하세요.',503);}}){return async req=>{
  const json=(data,status=200)=>Response.json(data,{status,headers});
  try{
@@ -17,6 +30,7 @@ export function operationsHTTP({getActor,service,aiReview=async()=>{throw new Op
   const s=service();
   if(req.method==='GET'){
    if(kind==='overview'&&path.length===1)return json(await s.overview(a));
+   if(kind==='vendor-links'&&path.length===1)return json(await s.listVendorLinks(a));
    if(kind==='catalog'&&path.length===1)return json(await s.listCatalog(a,u.searchParams.get('after')));
    if(kind==='catalog'&&key&&path[2]==='photo'&&(path.length===3||path.length===4))return catalogPhotoResponse(await s.catalogPhoto(a,key,path[3]||null),headers);
    if(kind==='admissions'&&path.length===1)return json(await s.listAdmissions(a,{type:u.searchParams.get('type'),after:u.searchParams.get('after')}));
@@ -26,8 +40,11 @@ export function operationsHTTP({getActor,service,aiReview=async()=>{throw new Op
   }else{
    if(kind==='ledger'&&path.length===1){const f=await req.formData();const raw=f.get('data');let v;try{v=JSON.parse(String(raw));}catch{throw new OpsError('거래 자료 형식 오류입니다.');}const file=f.get('evidence');if(!file||typeof file.arrayBuffer!=='function'||file.size>2*1024*1024)throw new OpsError('2MB 이하 증빙 파일을 첨부하세요.');return json(await s.addLedger(a,v,{name:file.name,mime:file.type,data:Buffer.from(await file.arrayBuffer())}),201);}
    if(!req.headers.get('content-type')?.startsWith('application/json'))throw new OpsError('JSON 요청이 필요합니다.',415);
+   if(kind==='catalog'&&path.length===3&&action==='photo')return json(await s.replaceCatalogPhoto(a,key,await representativeBody(req)));
    const raw=await req.text();if(raw.length>(kind==='catalog'?MAX_CATALOG_EDIT_BODY:24000))throw new OpsError('요청이 너무 큽니다.',413);let v;try{v=JSON.parse(raw);}catch{throw new OpsError('JSON 형식 오류입니다.');}
    if(kind==='merchant'&&path.length===1)return json(await s.saveMerchant(a,v));
+   if(kind==='vendor-links'&&path.length===1)return json(await s.bindVendorLink(a,v));
+   if(kind==='vendor-links'&&key==='revoke'&&path.length===2)return json(await s.revokeVendorLink(a,v));
    if(kind==='admissions'&&path.length===1)return json(await s.submitAdmission(a,v));
    if(kind==='admissions'&&key&&action==='details'&&path.length===3)return json(await s.admissionDetails(a,key));
    if(kind==='admissions'&&key&&action==='review'&&path.length===3)return json(await s.reviewAdmission(a,key,v));

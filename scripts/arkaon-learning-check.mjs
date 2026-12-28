@@ -38,6 +38,7 @@ for(const [id,key] of Object.entries(productPhotos)){
  assert(keys.has(key),`상품 이미지 출처 누락: ${key}`);
 }
 assert(read('AGENTS.md').includes('shopping-content-2026-11-01.json'));
-assert(read('js/app.js').includes('연출 이미지'), '홈 연출 이미지 표시 누락');
+assert(read('index.html').includes('id="homeProductPhotoNotice">실제 판매 상품 사진이 아닙니다.'), '홈 상품 사진 고지 누락');
+assert(!read('js/app.js').includes('home-sample-label'), '홈 상품 사진 위 반복 배지 제거 누락');
 assert(read('js/menswear-page.js').includes('실제 판매 상품·입점 브랜드의 촬영 자료가 아닙니다.'), '상세 연출 고지 누락');
 console.log(`ARKAON repository lessons PASS: ${lesson.lessons.length} lessons; ${keys.size} sourced photos; runtime ingestion=${lesson.runtime_ingestion}; model training=${lesson.model_training}`);

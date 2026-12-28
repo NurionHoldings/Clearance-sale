@@ -145,7 +145,6 @@ function renderProducts() {
     art.dataset.productId=p.id;
     art.addEventListener('click',()=>{lastFocus=art;lastProductId=p.id;});
     art.innerHTML = catalogArt(p);
-    const sampleLabel=document.createElement('span');sampleLabel.className='home-sample-label';sampleLabel.textContent='연출 이미지';art.append(sampleLabel);
     const detail = document.createElement('div');
     detail.className = 'details';
     const tag = document.createElement('span');
@@ -254,7 +253,11 @@ async function applyRoute() {
   if(route.view==='arirang'){
     if(dialog.open)dialog.close();
     if(location.hash.startsWith('#/market')){const q=new URLSearchParams(location.hash.split('?')[1]||'');q.delete('major');history.replaceState(null,'','#/arirang'+(q.toString()?'?'+q:''));}
-    renderArirang();if(new URLSearchParams(location.hash.split('?')[1]||'').get('minor'))revealSelectedProducts('arirang');previousView='arirang';previousMenswearPath=null;previousMenswearProduct=null;return;
+    const foodHash = location.hash;
+    previousView='arirang';previousMenswearPath=null;previousMenswearProduct=null;
+    await renderArirang();
+    if(location.hash===foodHash&&foodHash.split('?')[0]==='#/arirang'&&new URLSearchParams(foodHash.split('?')[1]||'').get('minor'))revealSelectedProducts('arirang');
+    return;
   }
   if (route.view === 'menswear' || route.view === 'menswearDetail') {
     if (dialog.open) dialog.close();
@@ -415,4 +418,5 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e)
 initializeHome();
 applyTheme(preferredTheme());
 if (!location.hash) history.replaceState(null, '', '#/market');
-refreshTradeSession().then(()=>refreshCatalogStock()).then(()=>{render();applyRoute();});
+// applyRoute refreshes stock and renders the selected route once; avoid replacing an already displayed initial catalog.
+refreshTradeSession().then(()=>applyRoute());

@@ -11,6 +11,7 @@
   "dependencies": {
     "@netlify/database": "^2.0.1",
     "@netlify/identity": "^2.0.0",
+    "jpeg-js": "0.4.4",
     "openai": "^7.36.0",
     "qrcode": "^1.5.4"
   },

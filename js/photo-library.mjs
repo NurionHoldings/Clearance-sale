@@ -17,5 +17,11 @@ const labels = {
 };
 export function photo(key, eager = false) {
  if (!Object.hasOwn(labels,key)) return '';
- return `<img class="market-photo" src="assets/photos/${key}.webp" alt="${labels[key]} · 연출 이미지" loading="${eager?'eager':'lazy'}" decoding="async" width="640" height="640"${eager?' fetchpriority="high"':''}>`;
+ return `<img class="market-photo" src="assets/photos/${key}.webp" alt="${labels[key]} · 실제 상품 사진 아님" loading="${eager?'eager':'lazy'}" decoding="async" width="640" height="640"${eager?' fetchpriority="high"':''}>`;
+}
+
+// Display only: keep API provenance and review results intact, without the repeated badge wording.
+export function displayPhotoCaption(caption) {
+ const text = String(caption ?? '').trim();
+ return text.replace(/^연출 이미지(?:\s*·\s*|$)/,'') || '실제 촬영 자료인지 확인이 필요합니다.';
 }

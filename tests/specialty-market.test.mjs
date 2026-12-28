@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, existsSync} from 'node:fs';
-import {markets, filters, assessReadiness, visibleListings, soldListings, luxuryBoard} from '../js/specialty-market.mjs';
+import {markets, filters, assessReadiness, visibleListings, soldListings, luxuryBoard, photoCaption} from '../js/specialty-market.mjs';
+import {displayPhotoCaption} from '../js/photo-library.mjs';
 
 const valid = {supplyApproved: true, saleRights: true, inspectionApproved: true, disclosureApproved: true, price: 100000, quantity: 1, riskFlag: false};
 const luxury = {...valid, market: 'luxury', authenticity: 'confirmed', humanApproval: true, category: 'bags', state: 'good'};
@@ -38,7 +39,8 @@ test('home and hall pages expose specialty menus without paid checkout phrases',
       assert(existsSync('assets/photos/' + photo + '.webp'));
     }
     const html = readFileSync((key === 'returns' ? 'return-market' : 'luxury') + '/index.html', 'utf8');
-    assert(html.includes('연출 이미지'));
+    assert(!html.includes('연출 이미지'));
+    assert(html.includes('분류 사진은 실제 상품 사진이 아닙니다.'));
     assert(html.includes('주문 접수') || html.includes('결제 직전'));
     assert(!/결제하기|주문하기|지금 구매|결제 완료|주문 완료|구매 확정/.test(html));
     if (key === 'luxury') {
@@ -56,7 +58,11 @@ test('home and hall pages expose specialty menus without paid checkout phrases',
   assert(specialty.includes('href="return-market/"') && specialty.includes('반품마켓'));
   assert(specialty.includes('href="live-academy/"') && specialty.includes('라이브아카데미'));
   assert(specialty.includes('assets/photos/returns.webp') && specialty.includes('assets/photos/academy.webp'));
-  assert(specialty.includes('연출 이미지'));
+  assert(!main.includes('연출 이미지'));
+  assert(main.includes('id="homeSpecialtyPhotoNotice">실제 상품·시설 사진이 아닙니다.'));
+  assert(main.includes('id="homeProductPhotoNotice">실제 판매 상품 사진이 아닙니다.'));
+  assert(main.includes('<figcaption>사진은 실제 판매 상품 또는 입점 브랜드의 촬영 자료가 아닙니다.'));
+  assert(!readFileSync('js/app.js', 'utf8').includes('home-sample-label'));
   assert(!main.includes('hall-menu-row'));
   for (const path of ['luxury/index.html', 'return-market/index.html', 'live-academy/index.html']) {
     const hall = readFileSync(path, 'utf8');
@@ -67,6 +73,8 @@ test('home and hall pages expose specialty menus without paid checkout phrases',
     assert(hall.includes('class="site-footer"') && hall.includes('id="mobileNav"') && hall.includes('id="sm-detail-view"'));
     assert(hall.includes('../privacy.html') && hall.includes('../terms.html') && hall.includes('../brokerage.html'));
     assert(!hall.includes('sm-hall-row') && !hall.includes('sm-head'));
+    assert(!hall.includes('연출 이미지'));
+    assert(hall.includes('실제 ' + (path.startsWith('live-academy') ? '수업' : '상품') + ' 사진이 아닙니다.'));
   }
   const specialtyPage = readFileSync('js/specialty-page.mjs', 'utf8');
   const academyPage = readFileSync('js/academy-page.mjs', 'utf8');
@@ -78,7 +86,20 @@ test('home and hall pages expose specialty menus without paid checkout phrases',
   }
   assert(menuCss.includes('[data-view="arirang"]{background:#ff0000') && menuCss.includes('a[href*="#/arirang"]{background:#ff0000') && menuCss.includes('.mobile-nav a[data-tab="food"]{background:#ff0000'), 'A마트 메뉴는 강렬한 빨강 배경이어야 합니다.');
   assert(academyPage.includes('hallReturnNav') && academyPage.includes("params.set('course'") && academyPage.includes('data-track'));
+  for (const page of [specialtyPage, academyPage]) {
+    assert(!page.includes('연출 이미지'));
+    assert(!page.includes('<small>${esc(item.photoCaption)}</small>'));
+    assert(page.includes('<figcaption>${esc(displayPhotoCaption(item.photoCaption))}</figcaption>'));
+    assert(page.includes('<span class="muted">${esc(displayPhotoCaption(item.photoCaption))}</span>'));
+  }
   const academy = readFileSync('live-academy/index.html', 'utf8');
   assert(academy.includes('수강 접수') && academy.includes('결제 직전'));
   assert(!/결제하기|주문하기|지금 구매|결제 완료|주문 완료|구매 확정/.test(academy));
+});
+
+test('public photo captions remove the repeated label without hiding provenance', () => {
+  assert.equal(displayPhotoCaption(photoCaption({actualPhoto: false})), '실제 상품 사진 아님');
+  assert.equal(displayPhotoCaption(photoCaption({actualPhoto: true})), '등록 사진 · 실제 상품 여부는 검수 기록을 따름');
+  assert.equal(displayPhotoCaption('연출 이미지 · 실제 수업 사진 아님'), '실제 수업 사진 아님');
+  assert.equal(displayPhotoCaption('연출 이미지'), '실제 촬영 자료인지 확인이 필요합니다.');
 });

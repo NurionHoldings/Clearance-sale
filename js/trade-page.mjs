@@ -1,3 +1,4 @@
+import {sellerShopPath,sellerLoginPath} from './seller-links.mjs';
 import { liveListings } from './catalog.mjs';
 import { vendorByCode, wholesalePath } from './trade-vendors.mjs';
 import { publicListing, priceLabel } from './trade-pricing.mjs';
@@ -91,8 +92,19 @@ async function renderWholesaleSite() {
   } catch {}
   root.innerHTML = `<section class="trade-hero"><p class="trade-kicker">WHOLESALE SITE</p><h1>${esc(vendor.name)}</h1><p>도매 입점 사이트입니다. 일반 고객과 일반 회원에게는 일반가격을, 소매 사업자에게는 도매수량과 도매가를 표시합니다.</p>
     <p class="trade-price-banner" data-price-banner></p>
-    <div class="trade-actions"><a href="${esc(vendor.retailJoinPath)}">소매 사업자 가입</a><a href="/login/business/">사업자 로그인</a><a href="/qr-print.html?vendor=${esc(vendor.code)}">찌라시 QR 인쇄</a></div></section>
+    <div class="trade-actions"><a href="${esc(vendor.retailJoinPath)}">소매 사업자 가입</a><a href="/login/business/">사업자 로그인</a><a href="/qr-print.html?vendor=${esc(vendor.code)}">찌라시 QR 인쇄</a></div><div class="trade-actions" data-connected-seller hidden></div></section>
     <div class="trade-grid">${products.map((p) => `<article class="trade-card"><strong>${esc(p.title)}</strong><p>${esc(priceLabel(p))} ${won(p.price)}</p>${p.priceKind === 'wholesale' ? `<p class="trade-wholesale-note">도매수량 ${p.wholesaleMinQty}개 이상</p>` : '<p class="muted">일반가격</p>'}<p class="muted">판매가능 ${p.available ?? (p.qtyOnHand - p.qtyReserved)}개 · 연출 이미지</p><button type="button" data-order="${esc(p.id)}">주문 접수</button><div data-order-box="${esc(p.id)}"></div></article>`).join('') || '<p class="notice">이 입점 사이트에 공개된 상품이 없습니다.</p>'}</div>`;
+  // The legacy vendor code remains a customer QR / pricing route, never a merchant login.
+  if (vendorByCode(code)?.trade === 'wholesale') {
+    void getJSON('/catalog-api/vendor/'+encodeURIComponent(code)).then(({sellerId})=>{
+      const path=sellerShopPath(sellerId), box=root.querySelector('[data-connected-seller]');
+      if(!path||!box)return;
+      for(const [href,label] of [[path,'검증 업체 판매 페이지'],[sellerLoginPath(sellerId),'입점업체 로그인 · 사진 편집']]){
+        const a=document.createElement('a');a.href=href;a.textContent=label;box.append(a);
+      }
+      box.hidden=false;
+    }).catch(()=>{}); // An unlinked/stale code has no merchant edit path.
+  }
   document.querySelector('[data-price-banner]').textContent = account.priceKind === 'wholesale' ? '소매 사업자 로그인 · 도매수량과 도매가' : '일반가격 표시 중';
   root.querySelectorAll('[data-order]').forEach((btn) => {
     btn.addEventListener('click', () => {

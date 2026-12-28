@@ -43,7 +43,11 @@ test('replay, pause, intensity and intro controls', async ({ page }) => {
   await expect(page.locator('.stage')).toHaveAttribute('data-intensity', '4');
   await page.locator('#intro').click();
   await expect(page.locator('#intro')).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('#intro').click();
+  await expect(page.locator('#entryScreen')).toBeVisible();
+  await expect(page.locator('#skipEntry')).toBeVisible();
+  // The full-screen intro is a modal; stop it using its visible user control.
+  await page.locator('#skipEntry').click();
+  await expect(page.locator('#entryScreen')).toBeHidden();
   await expect(page.locator('#intro')).toHaveAttribute('aria-pressed', 'false');
 });
 

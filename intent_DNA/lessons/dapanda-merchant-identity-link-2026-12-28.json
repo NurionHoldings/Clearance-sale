@@ -1,0 +1,62 @@
+{
+  "schema_version": "dapanda.repository-lesson/v1",
+  "id": "dapanda-merchant-identity-link-2026-12-28",
+  "project": "NurionHoldings/Clearance-sale",
+  "base_head": "fd5ae036f2ec5abd6ac48707c997c550f2f91974",
+  "recorded_at": "2026-12-28",
+  "adoption": "isolated_candidate_only",
+  "runtime_ingestion": "not_connected",
+  "model_training": "not_performed",
+  "improvement_claim": "not_evaluated",
+  "scope": {
+    "prior_candidate": ["DAPANDA-HOME-002", "DAPANDA-MERCHANT-IMAGE-001"],
+    "approved": ["existing wholesale vendor code and verified merchant UUID explicit association", "existing Netlify Identity SDK login, same-origin verified-owner return", "immediate public representative image update in isolation"],
+    "excluded": ["production deploy", "real customer data and orders", "payment or external notification effects", "automatic mappings", "unrelated storefront changes"]
+  },
+  "lessons": [
+    {
+      "id": "identity-and-vendor-code-separation",
+      "problem": "Legacy wholesale codes and customer trade accounts are not verified merchant identities.",
+      "rule": "Only verified administrators may bind an explicitly checked code to a current verified merchant UUID. Public link requires current merchant approval, owner identifier and revision, and exposes only UUID. Require explicit revocation and reconfirmation when stale. Use server-owned Identity overview for fixed same-origin merchant login return. No consumer trade session can authorize owner edits.",
+      "implementation": ["netlify/database/migrations/20261228100000_vendor_merchant_links.sql", "netlify/functions/_ops/vendor-links.mjs", "netlify/functions/_ops/service.mjs", "netlify/functions/_ops/http.mjs", "netlify/functions/_ops/catalog.mjs", "netlify/functions/public-catalog.mjs", "js/seller-links.mjs", "js/trade-page.mjs", "seller-shop/index.html", "js/seller-shop.mjs", "src/operations.js"],
+      "checks": ["tests/operations/vendor-links.test.mjs", "tests/operations/merchant-photo.test.mjs", "tests/vendor-link-browser.mjs"],
+      "evidence": ["operations.log", "vendor-link-browser.log", "browser-customer-before.png", "browser-merchant-editor.png", "browser-customer-after.png"]
+    }
+  ],
+  "validation": {
+    "migration": "local PGlite fixture only, no production changes",
+    "new_vendor_links_node_tests": "6/6 incl. parent test",
+    "operations": "24/24",
+    "live": "15/15",
+    "catalog_preops": "33/33",
+    "total_node": "72/72",
+    "build": "PASS",
+    "syntax": "PASS",
+    "learning": "PASS",
+    "production_gate": "PASS",
+    "prepayment_release_gate": "PASS",
+    "paid_release_gate": "EXPECTED_FAIL",
+    "integrated_browser": "PASS seven assertions groups, real browser application bundle + synthetic same-origin Netlify Identity service; no external service",
+    "legacy_browser": {
+      "passed": ["background-music-browser", "capacity-browser"],
+      "failed": {
+        "arirang-browser": "line 24 expected #/arirang? route",
+        "home-browser": "line 13 image decode EncodingError",
+        "menswear-browser": "line 43 expected /menswear/samples/product/p-menswear URL",
+        "navigation-browser": "line 13 strict locator matched 23 product links",
+        "return-controls-browser": "line 15 A-mart product link timeout",
+        "showcase-browser": "line 13 expected 가상 상품 label"
+      },
+      "attribution": "Failed tests and main route/render modules unchanged relative to base blob. Prior HOME-002 changes presentation text, image alt and badge; exact cause not established because baseline/browser rerun would exceed scope. Not classified as pass.",
+      "unexecuted": ["asia-logo.spec.mjs: @playwright/test unavailable"]
+    },
+    "live_identity": "HOLD: isolated Identity site URL/account environment has not been verified; OAuth and provider callbacks unverified"
+  },
+  "commit": null,
+  "remote_ci": "not_started",
+  "deployment": null,
+  "main_merge": false,
+  "production_migration": false,
+  "production_catalog_link": false,
+  "product_implement_hold": "maintained"
+}

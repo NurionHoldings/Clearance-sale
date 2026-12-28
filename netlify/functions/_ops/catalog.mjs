@@ -1,14 +1,16 @@
+import {resolveVendor} from './vendor-links.mjs';
 import { MAX_PRODUCTS_PER_VENDOR } from '../../../js/capacity.mjs';
 import { MAX_CATALOG_PHOTO_BASE64, MAX_DETAIL_PHOTOS } from '../../../js/catalog-photos.mjs';
 import { categorySelection } from '../../../js/taxonomy.mjs';
-import { OpsError, id, integer, text, uuid } from './domain.mjs';
+import { OpsError, id, integer, text, uuid, hash } from './domain.mjs';
+import { representativeJPEG } from './representative-jpeg.mjs';
 
 const publicFields = row => ({
   id: row.id, sellerId: row.merchant_id, sellerOfRecord: row.seller_name,
   title: row.title, description: row.description, price: row.price,
   categoryPath: [row.major, row.middle, row.minor],
   stockQty: row.stock_qty, shippingFee: row.shipping_fee, hasPhoto: row.has_photo === true,
-  detailPhotoIds: row.detail_photo_ids
+  detailPhotoIds: row.detail_photo_ids, photoVersion: row.revision
 });
 const catalogPage = (rows, map) => ({ products: rows.slice(0,250).map(map), next: rows.length>250?rows[249].id:null });
 const catalogJoin = `FROM ops_catalog_products p JOIN ops_merchants m ON m.id=p.merchant_id
@@ -106,6 +108,9 @@ export function publicCatalogHTTP(pool) {
         return Response.json(await quote(pool(), request, url.origin), { headers });
       }
       if (request.method !== 'GET') throw new OpsError('지원하지 않는 요청입니다.', 405);
+      if (url.pathname.startsWith('/catalog-api/vendor/')) {
+        return Response.json(await resolveVendor(pool(),url.pathname.slice('/catalog-api/vendor/'.length)),{headers});
+      }
       if (url.pathname.startsWith('/catalog-api/photo/')) {
         const path = url.pathname.slice('/catalog-api/photo/'.length).split('/');
         if (path.length > 2) throw new OpsError('공개된 상품 사진이 없습니다.', 404);
@@ -117,22 +122,25 @@ export function publicCatalogHTTP(pool) {
         if (!photo?.data) throw new OpsError('공개된 상품 사진이 없습니다.', 404);
         return catalogPhotoResponse(photo.data, headers);
       }
+      const sellerQuery = url.searchParams.get('sellerId');
+      const sellerId = sellerQuery === null ? null : uuid(sellerQuery);
       const stock = url.searchParams.get('stock');
       if (stock !== null) {
         const ids = [...new Set(stock.split(','))];
         if (ids.length > 50) throw new OpsError('한 번에 50개 상품의 재고를 조회할 수 있습니다.');
         const { rows } = await pool().query(`SELECT p.id,p.price,p.stock_qty,p.shipping_fee
-          ${catalogJoin} AND p.id=ANY($1::uuid[])`, [ids.map(uuid)]);
+          ${catalogJoin} AND p.id=ANY($1::uuid[]) AND ($2::uuid IS NULL OR p.merchant_id=$2)`, [ids.map(uuid), sellerId]);
         return Response.json({ products: rows.map(stockFields) }, { headers });
       }
       const after = url.searchParams.get('after');
       const { rows } = await pool().query(`
         SELECT p.id, p.merchant_id, m.data->>'name' AS seller_name,
-               p.title, p.description, p.major, p.middle, p.minor, p.price, p.stock_qty, p.shipping_fee, ${hasPhoto}, ${detailPhotos}
+               p.title, p.description, p.major, p.middle, p.minor, p.price, p.stock_qty, p.shipping_fee, p.revision, ${hasPhoto}, ${detailPhotos}
         ${catalogJoin}
           AND ($1::uuid IS NULL OR p.id>$1::uuid)
+          AND ($2::uuid IS NULL OR p.merchant_id=$2)
         ORDER BY p.id LIMIT 251
-      `, [after === null ? null : uuid(after)]);
+      `, [after === null ? null : uuid(after), sellerId]);
       return Response.json(catalogPage(rows,publicFields), { headers });
     } catch (error) {
       return Response.json({ error: error instanceof OpsError?error.message:'공개 전시를 불러올 수 없습니다.' },
@@ -226,6 +234,43 @@ export function catalogOperations({ pool, editDesignerPage, login, admin, mercha
         } else throw new OpsError('지원하지 않는 상품 처리입니다.', 404);
         await audit(c, actor, `catalog.${action}`, row.id, { merchantId: owner.id, previousRevision: row.revision });
         return { ok: true };
+      });
+    },
+    async replaceCatalogPhoto(actor, key, v) {
+      login(actor);
+      // This is a merchant-only operation even for dual-role/admin accounts.
+      if (actor.admin) throw new OpsError('본인 업체 계정으로 사진을 변경하세요.', 403);
+      if (!v || typeof v !== 'object' || Array.isArray(v) ||
+          Object.keys(v).some(k => !['photo','revision','merchantRevision','rightsConfirmed','editCode'].includes(k)) ||
+          v.rightsConfirmed !== true) throw new OpsError('본인 상품의 사진 사용권 확인이 필요합니다.', 400);
+      const checkedProduct = async c => {
+        const { row, owner } = await product(c, actor, key);
+        if (owner.owner_id !== actor.id) throw new OpsError('본인 업체 상품만 변경할 수 있습니다.', 403);
+        revision(row, v);
+        if (!owner.verified || row.status !== 'published' || row.price === null ||
+            row.published_merchant_revision !== owner.revision || v.merchantRevision !== owner.revision) {
+          throw new OpsError('현재 승인·공개 상태와 최신 업체 정보가 필요합니다.', 409);
+        }
+        return { row, owner };
+      };
+      // Bound expensive image processing outside the shared operations write lock.
+      // The preflight is only an optimization, never an authorization decision.
+      await checkedProduct(pool);
+      const photo = representativeJPEG(v.photo);
+      return editDesignerPage(actor, v.editCode, async c => {
+        const { row, owner } = await checkedProduct(c);
+        const { rows: [previous] } = await c.query('SELECT data FROM ops_catalog_photos WHERE product_id=$1', [row.id]);
+        const beforeHash = previous?.data ? hash(Buffer.from(previous.data)) : null, afterHash = hash(photo);
+        await savePhoto(c, row.id, photo);
+        const { rows: [updated] } = await c.query(
+          'UPDATE ops_catalog_products SET revision=revision+1 WHERE id=$1 RETURNING revision', [row.id]);
+        // The existing audit table persists action/entity/actor/digest, not the
+        // payload; retain explicit SHA/revisions in the new action, never bytes or edit code.
+        await audit(c, actor,
+          `catalog.photo_replaced:sha256:${beforeHash ?? 'none'}:${afterHash}:rev:${row.revision}:${updated.revision}:merchant:${owner.revision}:rights:confirmed`,
+          row.id, { merchantId: owner.id, previousHash: beforeHash, photoHash: afterHash,
+            previousRevision: row.revision, revision: updated.revision, merchantRevision: owner.revision, rightsConfirmed: true });
+        return { id: row.id, hasPhoto: true, revision: updated.revision, photoVersion: updated.revision };
       });
     },
     async updateCatalogStock(actor, key, v) {
