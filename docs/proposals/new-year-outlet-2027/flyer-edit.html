@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>2027 신년맞이 횡재 · 원본 편집용 전단지</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #2b2b2b;
+      color: #f5f5f5;
+      font: 15px/1.5 "Malgun Gothic", sans-serif;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 12px 16px;
+      background: #111;
+      border-bottom: 1px solid #444;
+    }
+    .toolbar p { margin: 0; color: #ddd; }
+    .toolbar button {
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      background: #f0d36a;
+      color: #1a1a1a;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .wrap {
+      display: grid;
+      grid-template-columns: minmax(260px, 320px) minmax(320px, 1fr);
+      gap: 20px;
+      padding: 20px;
+      align-items: start;
+    }
+    .panel {
+      background: #1c1c1c;
+      border: 1px solid #444;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 18px; }
+    .panel label {
+      display: block;
+      margin: 10px 0 4px;
+      color: #f0d36a;
+      font-size: 13px;
+    }
+    .panel input {
+      width: 100%;
+      border: 1px solid #555;
+      border-radius: 8px;
+      padding: 8px;
+      background: #111;
+      color: #fff;
+      font: inherit;
+    }
+    .note { color: #bbb; font-size: 13px; }
+    .stage { display: flex; justify-content: center; }
+    .flyer {
+      position: relative;
+      width: min(100%, 577px);
+      background: #fff;
+      container-type: inline-size;
+    }
+    .flyer img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .hours-patch {
+      position: absolute;
+      left: 19.76%;
+      top: 88.64%;
+      width: 23.92%;
+      height: 2.32%;
+      display: flex;
+      align-items: center;
+      padding-left: 0.4%;
+      background: #fff;
+      color: #111;
+      font: 700 2.426cqw/1 "Malgun Gothic", sans-serif;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    @media (max-width: 900px) {
+      .wrap { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: #fff; }
+      .toolbar, .panel { display: none; }
+      .wrap { display: block; padding: 0; }
+      .flyer { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <p>원본 전단지 기준 편집본 · 영업시간만 10:00~20:00으로 반영 · 운영 사이트 미게시</p>
+    <button type="button" id="printBtn">인쇄</button>
+    <button type="button" id="resetBtn">처음 문구로</button>
+  </div>
+  <div class="wrap">
+    <aside class="panel">
+      <h2>편집 항목</h2>
+      <label for="hours">영업시간</label>
+      <input id="hours" value="오전 10시 ~ 오후 8시">
+      <p class="note">화면은 전달받은 원본 전단지와 같은 그림입니다. 원본의 오후 9시만 확인된 영업시간 오후 8시로 바꿨습니다. 다른 문구·사진·가격·배치는 원본 그대로입니다.</p>
+    </aside>
+    <div class="stage">
+      <main class="flyer" id="flyer">
+        <img src="assets/flyer-original.png" alt="2027 신년맞이 횡재 원본 전단지">
+        <div class="hours-patch" id="hoursText">오전 10시 ~ 오후 8시</div>
+      </main>
+    </div>
+  </div>
+  <script>
+    const hoursInput = document.getElementById("hours");
+    const hoursText = document.getElementById("hoursText");
+    const defaultHours = hoursInput.value;
+    hoursInput.addEventListener("input", () => {
+      hoursText.textContent = hoursInput.value;
+    });
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      hoursInput.value = defaultHours;
+      hoursText.textContent = defaultHours;
+    });
+  </script>
+</body>
+</html>
