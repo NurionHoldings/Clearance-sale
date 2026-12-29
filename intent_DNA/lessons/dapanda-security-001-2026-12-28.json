@@ -1,0 +1,112 @@
+{
+  "schema_version": "dapanda.repository-lesson/v1",
+  "id": "dapanda-security-001-2026-12-28",
+  "project": "NurionHoldings/Clearance-sale",
+  "base_head": "00b1f842164a81c0e4b6c043ba1af7902227cbc6",
+  "prior_candidate": "DAPANDA-MERCHANT-IDENTITY-LINK-V2",
+  "recorded_at": "2026-12-28",
+  "adoption": "isolated_candidate_only",
+  "runtime_ingestion": "not_connected",
+  "model_training": "not_performed",
+  "improvement_claim": "not_evaluated",
+  "scope": {
+    "approved": "two npm advisory remediations in an isolated candidate only",
+    "excluded": [
+      "production/Identity/DB access",
+      "live orders/PG/notifications",
+      "commit push PR remote CI merge deploy"
+    ]
+  },
+  "lessons": [
+    {
+      "id": "direct-manifest-preserving-transitive-security-fix",
+      "problem": "The V2 CI succeeded but npm reported two high-severity indirect dependency advisories: parse5 and ws.",
+      "rule": "Use official advisory minima and compatible parent ranges. Update named transitive lock entries only plus required dependencies; compare registry tarball integrity and actual installation; audit entire and production dependency graph independently; a successful CI is not proof of no vulnerabilities.",
+      "implementation": [
+        "package-lock.json"
+      ],
+      "checks": [
+        "package.json",
+        "docs/security-001-review.md"
+      ],
+      "evidence": [
+        "npm-update.log",
+        "npm-ci.log",
+        "install-status.txt",
+        "installed-security-versions.json",
+        "npm-audit-full.json",
+        "npm-audit-production.json",
+        "audit-status.txt",
+        "npm-ls-targets.log"
+      ]
+    },
+    {
+      "id": "full-regression-with-payment-gate",
+      "problem": "A dependency change can affect actual code paths even when app source is unchanged.",
+      "rule": "Run the prior complete local regression in a new clean install, verify paid release is still blocked, treat synthetic Identity as synthetic; report Node version and distinguish known registry audit from full security review.",
+      "implementation": [
+        "package-lock.json"
+      ],
+      "checks": [
+        ".github/workflows/demo-gate.yml",
+        "tests/vendor-link-browser.mjs",
+        "tests/asia-logo.spec.mjs",
+        "docs/security-001-review.md"
+      ],
+      "evidence": [
+        "security-runtime-smoke.log",
+        "node-status.txt",
+        "browser-status.txt",
+        "vendor-link-browser.log",
+        "asia-logo-spec.log",
+        "paid-hold-gate.log"
+      ]
+    }
+  ],
+  "dependency_update": {
+    "parse5": {
+      "from": "8.0.1",
+      "to": "8.1.1"
+    },
+    "ws": {
+      "from": "8.22.1",
+      "to": "8.23.4"
+    },
+    "entities": {
+      "from": "8.1.0",
+      "to": "9.0.0"
+    }
+  },
+  "validation": {
+    "clean_install": "PASS 93 packages",
+    "registry_integrity": "3/3 MATCH",
+    "npm_audit_full": "0 total, exit 0",
+    "npm_audit_omit_dev": "0 total, exit 0",
+    "runtime_sanity": "2/2 PASS loopback/normal parsing",
+    "operations": "24/24",
+    "live": "15/15",
+    "catalog_preops": "33/33",
+    "node_total": "72/72, fail/skip 0",
+    "build": "PASS",
+    "syntax": "112/112",
+    "learning": "PASS",
+    "production_gate": "PASS",
+    "prepayment_release_gate": "PASS",
+    "paid_release_gate": "EXPECTED_FAIL rc=1",
+    "existing_browser_scripts": "8/8 PASS; 6 corrected scripts 25/25 viewport checks",
+    "integrated_vendor_browser": "7/7 PASS; built real SDK with localhost synthetic Identity, no live login",
+    "asia_logo": "7/7 PASS first run; temporary runner import adapter only",
+    "first_failures": "none",
+    "node_version": "v24.24.0 local; Node22 remote CI unexecuted",
+    "npm_version": "11.21.3",
+    "chromium_version": "131.0.6778.0",
+    "sol_review": "separate reviewer handoff",
+    "live_identity": "NOT EXECUTED"
+  },
+  "commit": null,
+  "remote_ci": "not_started",
+  "deployment": null,
+  "main_merge": false,
+  "production_migration": false,
+  "product_implement_hold": "maintained"
+}
