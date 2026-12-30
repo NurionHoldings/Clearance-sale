@@ -45,7 +45,11 @@ async function renderRetailJoin() {
     root.innerHTML = `<section class="trade-hero"><p class="trade-kicker">RETAIL MEMBER</p><h1>소매 사업자 가입이 완료되었습니다</h1><p>${esc(account.businessName)} 계정으로 도매수량과 도매가를 확인하고 주문할 수 있습니다.</p><div class="trade-actions"><a class="primary" href="${vendor ? vendor.wholesalePath : '/#/market'}">상품 주문으로 이동</a></div></section>`;
     return;
   }
-  root.innerHTML = `<section class="trade-hero"><p class="trade-kicker">RETAIL QR</p><h1>소매 사업자 회원 가입</h1><p>${vendor ? esc(vendor.name) + ' 찌라시로 연결되었습니다. ' : ''}사업자 회원으로 가입하면 도매수량과 도매가로 주문 접수할 수 있습니다.</p></section>
+  if (account.role === 'retail' && account.status === 'pending') {
+    root.innerHTML = `<section class="trade-hero"><p class="trade-kicker">RETAIL MEMBER</p><h1>사업자 승인 대기 중입니다</h1><p>${esc(account.businessName)} 계정은 관리자 확인 전까지 일반가격으로 주문합니다. 승인 후 도매수량과 도매가가 적용됩니다.</p><div class="trade-actions"><a class="primary" href="/#/market">상품 보기</a></div></section>`;
+    return;
+  }
+  root.innerHTML = `<section class="trade-hero"><p class="trade-kicker">RETAIL QR</p><h1>소매 사업자 회원 가입</h1><p>${vendor ? esc(vendor.name) + ' 찌라시로 연결되었습니다. ' : ''}사업자 회원으로 가입하면 관리자 승인 후 도매수량과 도매가로 주문 접수할 수 있습니다. 승인 전에는 일반가격이 적용됩니다.</p></section>
   <section class="trade-panel"><form id="retailForm" class="trade-form">
     <label>상호<input name="businessName" maxlength="80" required></label>
     <label>사업자등록번호<input name="businessNumber" maxlength="12" required placeholder="0000000000"></label>
@@ -68,7 +72,7 @@ async function renderRetailJoin() {
         vendorCode: code,
         consent: f.get('consent') === 'on'
       });
-      location.href = vendor ? vendor.wholesalePath : '/#/market';
+      location.reload();
     } catch (err) {
       status.textContent = err.message;
     }
@@ -93,7 +97,11 @@ async function renderWholesaleSite() {
     <p class="trade-price-banner" data-price-banner></p>
     <div class="trade-actions"><a href="${esc(vendor.retailJoinPath)}">소매 사업자 가입</a><a href="/login/business/">사업자 로그인</a><a href="/qr-print.html?vendor=${esc(vendor.code)}">찌라시 QR 인쇄</a></div></section>
     <div class="trade-grid">${products.map((p) => `<article class="trade-card"><strong>${esc(p.title)}</strong><p>${esc(priceLabel(p))} ${won(p.price)}</p>${p.priceKind === 'wholesale' ? `<p class="trade-wholesale-note">도매수량 ${p.wholesaleMinQty}개 이상</p>` : '<p class="muted">일반가격</p>'}<p class="muted">판매가능 ${p.available ?? (p.qtyOnHand - p.qtyReserved)}개 · 연출 이미지</p><button type="button" data-order="${esc(p.id)}">주문 접수</button><div data-order-box="${esc(p.id)}"></div></article>`).join('') || '<p class="notice">이 입점 사이트에 공개된 상품이 없습니다.</p>'}</div>`;
-  document.querySelector('[data-price-banner]').textContent = account.priceKind === 'wholesale' ? '소매 사업자 로그인 · 도매수량과 도매가' : '일반가격 표시 중';
+  document.querySelector('[data-price-banner]').textContent = account.priceKind === 'wholesale'
+    ? '소매 사업자 로그인 · 도매수량과 도매가'
+    : account.role === 'retail' && account.status === 'pending'
+      ? '사업자 승인 대기 중입니다. 승인 전에는 일반가격을 표시합니다.'
+      : '일반가격 표시 중';
   root.querySelectorAll('[data-order]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const product = products.find((p) => p.id === btn.dataset.order);
@@ -135,7 +143,10 @@ function bindLoginForm(role) {
 }
 
 async function renderLoggedInAccount(account) {
-  root.innerHTML = `<section class="trade-hero"><p class="trade-kicker">ACCOUNT</p><h1>${esc(account.email)}</h1><p>${account.role === 'retail' ? '소매 사업자 · 도매수량과 도매가' : '일반 회원 · 일반가격'}</p>
+  const retailNote = account.role === 'retail'
+    ? (account.status === 'active' ? '소매 사업자 · 도매수량과 도매가' : '소매 사업자 · 승인 대기 · 일반가격')
+    : '일반 회원 · 일반가격';
+  root.innerHTML = `<section class="trade-hero"><p class="trade-kicker">ACCOUNT</p><h1>${esc(account.email)}</h1><p>${retailNote}</p>
     <div class="trade-actions"><a class="primary" href="/#/market">상품 보기</a><button type="button" id="logoutBtn">로그아웃</button></div></section>`;
   document.getElementById('logoutBtn').onclick = async () => { await logoutTrade(); location.reload(); };
 }
@@ -193,7 +204,7 @@ async function renderPersonalLogin() {
 async function renderBusinessLogin() {
   await refreshTradeSession();
   const account = currentAccount();
-  if (account.role === 'retail' && account.status === 'active') {
+  if (account.role === 'retail' && (account.status === 'active' || account.status === 'pending')) {
     await renderLoggedInAccount(account);
     return;
   }
@@ -201,7 +212,7 @@ async function renderBusinessLogin() {
     root.innerHTML = `<section class="trade-hero"><p class="trade-kicker">BUSINESS</p><h1>사업자 로그인</h1><p>현재 개인 계정으로 로그인되어 있습니다.</p><div class="trade-actions"><a class="primary" href="/login/personal/">개인 로그인 창</a><a href="/#/market">상품 보기</a></div></section>`;
     return;
   }
-  root.innerHTML = `<section class="trade-hero"><p class="trade-kicker">BUSINESS</p><h1>사업자 로그인</h1><p>소매 사업자는 도매수량과 도매가로 주문 접수합니다.</p></section>
+  root.innerHTML = `<section class="trade-hero"><p class="trade-kicker">BUSINESS</p><h1>사업자 로그인</h1><p>소매 사업자는 관리자 승인 후 도매수량과 도매가로 주문 접수합니다. 승인 전에는 일반가격이 적용됩니다.</p></section>
   <section class="trade-panel"><form id="loginForm" class="trade-form"><h2>사업자 로그인</h2>
     <label>이메일<input name="email" type="email" required></label>
     <label>비밀번호<input name="password" type="password" minlength="10" required></label>
@@ -226,7 +237,7 @@ async function renderBusinessLogin() {
         password: f.get('password'),
         consent: f.get('consent') === 'on'
       });
-      location.href = '/#/market';
+      location.reload();
     } catch (err) {
       document.getElementById('retailStatus').textContent = err.message;
     }

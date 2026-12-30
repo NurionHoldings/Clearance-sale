@@ -47,7 +47,7 @@ await academy.saveCourse(admin,{title:'스튜디오 실습',track:'studio',summa
 
 const amartHandler=amartHTTP({service:()=>amart,getActor:async()=>admin});
 const commerceHandler=commerceHTTP({service:()=>commerce,getActor:async()=>admin,getViewer:async(req)=>trade.session(req)});
-const tradeHandler=tradeHTTP({service:()=>trade});
+const tradeHandler=tradeHTTP({service:()=>trade,getActor:async()=>admin});
 const specialtyHandler=specialtyHTTP({service:()=>specialty,getActor:async()=>admin});
 const academyHandler=academyHTTP({service:()=>academy,getActor:async()=>admin});
 

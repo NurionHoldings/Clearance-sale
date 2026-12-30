@@ -17,6 +17,7 @@ export function academyHTTP({service,getActor}){return async req=>{
   if(path[0]==='enrollments'&&path.length===1)return json(await s.enroll(v),201);
   if(path[0]==='enrollments'&&path[1]&&path[2]==='cancel'&&path.length===3)return json(await s.cancelEnrollment(path[1],v.token));
   const a=await getActor();
+  if(path[0]==='enrollments'&&path[1]&&path[2]==='admin-cancel'&&path.length===3)return json(await s.adminCancelEnrollment(a,path[1]));
   if(path[0]==='courses'&&path.length===1)return json(await s.saveCourse(a,v),v.id?200:201);
   if(path[0]==='enrollments'&&path[1]&&path[2]==='schedule'&&path.length===3)return json(await s.confirmSchedule(a,path[1],v));
   throw new OpsError('해당 기능을 찾을 수 없습니다.',404);

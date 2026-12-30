@@ -1,7 +1,7 @@
 import {randomBytes, scrypt as scryptCb, timingSafeEqual} from 'node:crypto';
 import {promisify} from 'node:util';
 import QRCode from 'qrcode';
-import {OpsError, id, text} from '../_ops/domain.mjs';
+import {OpsError, id, text, uuid} from '../_ops/domain.mjs';
 import {tradeVendors, vendorByCode, wholesaleJoinPath, retailJoinPath, wholesalePath} from '../../../js/trade-vendors.mjs';
 
 const scrypt = promisify(scryptCb);
@@ -96,8 +96,9 @@ export function createTrade(pool) {
     const existing = await one(pool, 'SELECT id FROM trade_accounts WHERE email=$1', [email]);
     if (existing) throw new OpsError('이미 가입된 이메일입니다.', 409);
     const accountId = id();
+    const status = role === 'retail' ? 'pending' : 'active';
     await q(pool, `INSERT INTO trade_accounts(id,email,password_hash,role,status,business_name,business_number,vendor_code)
-      VALUES($1,$2,$3,$4,'active',$5,$6,$7)`, [accountId, email, await hashPassword(password), role, businessName, businessNumber, vendor?.code || '']);
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8)`, [accountId, email, await hashPassword(password), role, status, businessName, businessNumber, vendor?.code || '']);
     const token = await issueSession(accountId);
     return { token, account: publicAccount(await one(pool, 'SELECT * FROM trade_accounts WHERE id=$1', [accountId])) };
   }
@@ -150,5 +151,39 @@ export function createTrade(pool) {
     return { url, svg, kind, vendor: vendorRow };
   }
 
-  return { session, signupGeneral: (v) => signup(v, 'general'), signupRetail: (v) => signup(v, 'retail'), login, logout, vendors, vendor, qrSvg, publicAccount };
+  const loginActor = (a) => { if (!a?.id || !a.verified) throw new OpsError('이메일 인증을 마친 계정으로 로그인하세요.', 401); };
+  const adminActor = (a) => { if (!a?.admin) throw new OpsError('관리자 권한이 필요합니다.', 403); };
+
+  function retailView(row) {
+    return {
+      id: row.id,
+      email: row.email,
+      businessName: row.business_name,
+      businessNumber: row.business_number,
+      vendorCode: row.vendor_code,
+      status: row.status,
+      createdAt: row.created_at
+    };
+  }
+
+  async function listRetail(a) {
+    loginActor(a); adminActor(a);
+    const rows = (await q(pool, `SELECT id,email,business_name,business_number,vendor_code,status,created_at
+      FROM trade_accounts WHERE role='retail' ORDER BY created_at DESC LIMIT 200`)).rows;
+    return { accounts: rows.map(retailView) };
+  }
+
+  async function reviewRetail(a, accountId, nextStatus) {
+    loginActor(a); adminActor(a);
+    const row = await one(pool, 'SELECT * FROM trade_accounts WHERE id=$1 AND role=$2', [uuid(accountId), 'retail']);
+    if (!row) throw new OpsError('사업자 회원을 찾을 수 없습니다.', 404);
+    if (row.status !== 'pending') throw new OpsError('승인 대기 계정만 처리할 수 있습니다.', 409);
+    await q(pool, 'UPDATE trade_accounts SET status=$2 WHERE id=$1', [row.id, nextStatus]);
+    return retailView(await one(pool, 'SELECT * FROM trade_accounts WHERE id=$1', [row.id]));
+  }
+
+  return {
+    session, signupGeneral: (v) => signup(v, 'general'), signupRetail: (v) => signup(v, 'retail'), login, logout, vendors, vendor, qrSvg, publicAccount,
+    listRetail, approveRetail: (a, accountId) => reviewRetail(a, accountId, 'active'), rejectRetail: (a, accountId) => reviewRetail(a, accountId, 'suspended')
+  };
 }

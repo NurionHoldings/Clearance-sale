@@ -2,6 +2,7 @@ import {randomBytes} from 'node:crypto';
 import {OpsError,id,text,uuid,integer} from '../_ops/domain.mjs';
 import {phone} from '../_amart/domain.mjs';
 import {markets,assessReadiness,photoCaption} from '../../../js/specialty-market.mjs';
+import {HOLD_INTERVAL_SQL,expireSpecialtyHolds} from '../_ops/hold.mjs';
 
 const PHOTO_KEYS=new Set(['knit','fashion','shoes','bag','watch','jewelry','appliances','furniture','kitchen','sports','food','shirt','coat','tools']);
 
@@ -47,6 +48,7 @@ export function createSpecialty(pool){
  }
  async function catalog(market){
   if(!markets[market])throw new OpsError('전문관을 확인하세요.');
+  await tx(async c=>{await expireSpecialtyHolds(c);});
   const rows=(await q(pool,'SELECT * FROM specialty_products WHERE market=$1 AND active=true ORDER BY title',[market])).rows
    .filter(row=>assessReadiness(market,asItem(row)).ready);
   return {market,title:markets[market].title,paymentConnected:false,deliveryPartnerConnected:false,products:rows.map(publicProduct)};
@@ -71,6 +73,7 @@ export function createSpecialty(pool){
   return soldProduct(row);
  }
  async function product(productId){
+  await tx(async c=>{await expireSpecialtyHolds(c);});
   const row=await one(pool,'SELECT * FROM specialty_products WHERE id=$1 AND active=true',[uuid(productId)]);
   if(!row||!assessReadiness(row.market,asItem(row)).ready)throw new OpsError('상품을 찾을 수 없습니다.',404);
   return publicProduct(row);
@@ -80,13 +83,14 @@ export function createSpecialty(pool){
   const productId=uuid(v.productId), qty=integer(Number(v.qty||1),1,20,'수량');
   const recipient=text(v.recipientName,'받는 분',40), tel=phone(v.phone), address=text(v.address,'배송 주소',300);
   return tx(async c=>{
+   await expireSpecialtyHolds(c);
    const row=await one(c,'SELECT * FROM specialty_products WHERE id=$1 AND active=true',[productId]);
    if(!row||!assessReadiness(row.market,asItem(row)).ready)throw new OpsError('판매 승인 상품을 다시 확인하세요.',409);
    if(row.market==='luxury'&&qty!==1)throw new OpsError('중고명품관 상품은 단품으로만 접수합니다.');
    if(row.qty_on_hand-row.qty_reserved<qty)throw new OpsError('판매 가능 수량이 부족합니다.',409);
    await q(c,'UPDATE specialty_products SET qty_reserved=qty_reserved+$2 WHERE id=$1',[row.id,qty]);
    const goods=row.price*qty, oid=id(), token=randomBytes(16).toString('hex');
-   await q(c,'INSERT INTO specialty_orders(id,lookup_token,product_id,market,title,seller_of_record,qty,unit_price,goods_won,delivery_fee_won,quote_won,recipient_name,phone,address,status) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,0,$9,$10,$11,$12,\'awaiting_payment\')',[oid,token,row.id,row.market,row.title,row.seller_of_record,qty,row.price,goods,recipient,tel,address]);
+   await q(c,`INSERT INTO specialty_orders(id,lookup_token,product_id,market,title,seller_of_record,qty,unit_price,goods_won,delivery_fee_won,quote_won,recipient_name,phone,address,status,expires_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,0,$9,$10,$11,$12,'awaiting_payment',${HOLD_INTERVAL_SQL})`,[oid,token,row.id,row.market,row.title,row.seller_of_record,qty,row.price,goods,recipient,tel,address]);
    await q(c,'INSERT INTO specialty_deliveries(id,order_id,status) VALUES($1,$2,\'awaiting_partner\')',[id(),oid]);
    return orderView(c,oid,token);
   });
@@ -95,23 +99,42 @@ export function createSpecialty(pool){
   const o=await one(c,'SELECT * FROM specialty_orders WHERE id=$1',[uuid(oid)]);
   if(!o||(token&&o.lookup_token!==token))throw new OpsError('주문을 찾을 수 없습니다.',404);
   const d=await one(c,'SELECT status,partner_name FROM specialty_deliveries WHERE order_id=$1',[o.id]);
-  return {id:o.id,lookupToken:token||undefined,productId:o.product_id,market:o.market,title:o.title,sellerOfRecord:o.seller_of_record,qty:o.qty,unitPrice:o.unit_price,goodsWon:o.goods_won,deliveryFeeWon:o.delivery_fee_won,quoteWon:o.quote_won,recipientName:o.recipient_name,phone:o.phone,address:o.address,status:o.status,paymentState:o.payment_state,paymentConnected:false,paymentStep:'pre_payment',delivery:d,createdAt:o.created_at};
+  return {id:o.id,lookupToken:token||undefined,productId:o.product_id,market:o.market,title:o.title,sellerOfRecord:o.seller_of_record,qty:o.qty,unitPrice:o.unit_price,goodsWon:o.goods_won,deliveryFeeWon:o.delivery_fee_won,quoteWon:o.quote_won,recipientName:o.recipient_name,phone:o.phone,address:o.address,status:o.status,paymentState:o.payment_state,paymentConnected:false,paymentStep:'pre_payment',delivery:d,createdAt:o.created_at,expiresAt:o.expires_at};
  }
- async function getOrder(orderId,token){return orderView(pool,orderId,text(token,'조회 확인값',64));}
+ async function getOrder(orderId,token){
+  await tx(async c=>{await expireSpecialtyHolds(c);});
+  return orderView(pool,orderId,text(token,'조회 확인값',64));
+ }
+ async function releaseSpecialtyOrder(c,o){
+  await q(c,'UPDATE specialty_products SET qty_reserved=GREATEST(0,qty_reserved-$2) WHERE id=$1',[o.product_id,o.qty]);
+  await q(c,'UPDATE specialty_orders SET status=\'cancelled\' WHERE id=$1',[o.id]);
+  await q(c,'UPDATE specialty_deliveries SET status=\'cancelled\' WHERE order_id=$1',[o.id]);
+ }
  async function cancelOrder(orderId,token){
   return tx(async c=>{
+   await expireSpecialtyHolds(c);
    const o=await one(c,'SELECT * FROM specialty_orders WHERE id=$1',[uuid(orderId)]);
    if(!o||o.lookup_token!==text(token,'조회 확인값',64))throw new OpsError('주문을 찾을 수 없습니다.',404);
    if(o.status!=='awaiting_payment')throw new OpsError('취소할 수 없는 주문입니다.',409);
-   await q(c,'UPDATE specialty_products SET qty_reserved=qty_reserved-$2 WHERE id=$1',[o.product_id,o.qty]);
-   await q(c,'UPDATE specialty_orders SET status=\'cancelled\' WHERE id=$1',[o.id]);
-   await q(c,'UPDATE specialty_deliveries SET status=\'cancelled\' WHERE order_id=$1',[o.id]);
+   await releaseSpecialtyOrder(c,o);
    return orderView(c,o.id,token);
+  });
+ }
+ async function adminCancelOrder(a,orderId){
+  login(a);admin(a);
+  return tx(async c=>{
+   await expireSpecialtyHolds(c);
+   const o=await one(c,'SELECT * FROM specialty_orders WHERE id=$1',[uuid(orderId)]);
+   if(!o)throw new OpsError('주문을 찾을 수 없습니다.',404);
+   if(o.status!=='awaiting_payment')throw new OpsError('취소할 수 없는 주문입니다.',409);
+   await releaseSpecialtyOrder(c,o);
+   return orderView(c,o.id);
   });
  }
  async function assignDelivery(a,orderId,v){
   login(a);admin(a);
   return tx(async c=>{
+   await expireSpecialtyHolds(c);
    const o=await one(c,'SELECT * FROM specialty_orders WHERE id=$1',[uuid(orderId)]);
    if(!o)throw new OpsError('주문을 찾을 수 없습니다.',404);
    if(o.status!=='awaiting_payment')throw new OpsError('배송을 연결할 수 없는 주문입니다.',409);
@@ -141,9 +164,10 @@ export function createSpecialty(pool){
  }
  async function account(a){
   login(a);admin(a);
+  await tx(async c=>{await expireSpecialtyHolds(c);});
   const products=(await q(pool,'SELECT * FROM specialty_products ORDER BY created_at DESC LIMIT 200')).rows;
   const orders=(await q(pool,'SELECT o.*, d.status AS delivery_status, d.partner_name FROM specialty_orders o JOIN specialty_deliveries d ON d.order_id=o.id ORDER BY o.created_at DESC LIMIT 200')).rows;
-  return {products,orders,paymentConnected:false};
+  return {products,orders,paymentConnected:false,holdMinutes:30};
  }
- return {catalog,product,completed,completedProduct,placeOrder,getOrder,cancelOrder,assignDelivery,saveProduct,account};
+ return {catalog,product,completed,completedProduct,placeOrder,getOrder,cancelOrder,adminCancelOrder,assignDelivery,saveProduct,account};
 }

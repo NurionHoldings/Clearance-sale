@@ -17,6 +17,7 @@ export function commerceHTTP({service,getActor,getViewer}){return async req=>{
   let v;try{v=JSON.parse(raw);}catch{throw new OpsError('JSON 형식 오류입니다.');}
   if(path[0]==='orders'&&path.length===1)return json(await s.placeOrder(v,viewer),201);
   if(path[0]==='orders'&&path[1]&&path[2]==='cancel'&&path.length===3)return json(await s.cancelOrder(path[1],v.token));
+  if(path[0]==='orders'&&path[1]&&path[2]==='admin-cancel'&&path.length===3)return json(await s.adminCancelOrder(await getActor(),path[1]));
   if(path[0]==='orders'&&path[1]&&path[2]==='delivery'&&path.length===3)return json(await s.assignDelivery(await getActor(),path[1],v));
   throw new OpsError('해당 기능을 찾을 수 없습니다.',404);
  }catch(e){if(!(e instanceof OpsError))console.error(e);return json({error:e instanceof OpsError?e.message:'서버 처리에 실패했습니다.'},e instanceof OpsError?e.status:500);}

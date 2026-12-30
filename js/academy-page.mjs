@@ -44,7 +44,7 @@ function enrollmentHTML(row) {
   <p>${esc(row.title)}</p>
   <p><strong>결제 예정 금액 ${won(row.quoteWon)}</strong></p>
   <p>${esc(row.scheduleNote || '일정 확인 대기')}</p>
-  <p class="notice">결제대행사 연결 전입니다. 이 접수는 정원 예약만 되었고 결제완료로 처리하지 않습니다.</p>
+  <p class="notice">결제대행사 연결 전입니다. 이 접수는 정원 예약만 되었고 결제완료로 처리하지 않습니다. 결제 대기 예약은 30분 후 자동 해제됩니다.</p>
   ${row.lookupToken ? `<p class="muted">조회 확인값 ${esc(row.lookupToken)}</p>` : ''}
   </section>`;
 }

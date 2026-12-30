@@ -20,7 +20,7 @@ function render(spec, academy) {
   <label class="check"><input name="ready" type="checkbox"> 공급·검수·고지·위험해소·공개 조건을 확인했습니다.</label>
   <button class="primary">상품 저장</button></form>
   <ul>${spec.products.map(p => `<li>${e(marketLabel[p.market] || p.market)} · ${e(p.title)} · ${p.price}원 · 공개 ${p.active ? '예' : '아니오'}</li>`).join('')}</ul></section>
-  <section class="panel"><h2>전문관 주문·배송 연결</h2>${spec.orders.map(o => `<article class="batch"><h3>${e(o.title)} · ${e(orderLabel[o.status] || o.status)}</h3><p>${e(o.recipient_name)} · ${e(o.address)} · ${e(deliveryLabel[o.delivery_status] || o.delivery_status)}${o.partner_name ? ' · ' + e(o.partner_name) : ''}</p>${o.status === 'awaiting_payment' && o.delivery_status === 'awaiting_partner' ? `<form data-delivery="${o.id}"><label>배송업체명<input name="partnerName" required maxlength="80"></label><label>배송비<input name="deliveryFeeWon" type="number" min="0" value="0"></label><button class="primary">배송 연결</button></form>` : ''}<p>결제 상태: 결제 연결 전</p></article>`).join('') || '<p>접수된 주문이 없습니다.</p>'}</section>
+  <section class="panel"><h2>전문관 주문·배송 연결</h2>${spec.orders.map(o => `<article class="batch"><h3>${e(o.title)} · ${e(orderLabel[o.status] || o.status)}</h3><p>${e(o.recipient_name)} · ${e(o.address)} · ${e(deliveryLabel[o.delivery_status] || o.delivery_status)}${o.partner_name ? ' · ' + e(o.partner_name) : ''}</p>${o.status === 'awaiting_payment' && o.delivery_status === 'awaiting_partner' ? `<form data-delivery="${o.id}"><label>배송업체명<input name="partnerName" required maxlength="80"></label><label>배송비<input name="deliveryFeeWon" type="number" min="0" value="0"></label><button class="primary">배송 연결</button></form>` : ''}${o.status === 'awaiting_payment' ? `<p><button type="button" data-cancel-order="${o.id}">주문 취소</button></p>` : ''}<p>결제 상태: 결제 연결 전 · 예약은 30분 후 자동 해제</p></article>`).join('') || '<p>접수된 주문이 없습니다.</p>'}</section>
   <section class="panel"><h2>라이브아카데미 과정</h2>
   <form id="courseForm"><div class="fields"><label>과정명<input name="title" required maxlength="80"></label><label>구분<select name="track"><option value="host">라이브 진행</option><option value="ops">방송 운영</option><option value="studio">스튜디오 실습</option></select></label></div>
   <label>과정 안내<textarea name="summary" required maxlength="300"></textarea></label>
@@ -28,7 +28,7 @@ function render(spec, academy) {
   <label class="check"><input name="active" type="checkbox"> 공개</label>
   <button class="primary">과정 저장</button></form>
   <ul>${academy.courses.map(c => `<li>${e(c.title)} · ${c.tuition_won}원 · 공개 ${c.active ? '예' : '아니오'}</li>`).join('')}</ul></section>
-  <section class="panel"><h2>수강 접수·일정 확인</h2>${academy.enrollments.map(o => `<article class="batch"><h3>${e(o.title)} · ${e(orderLabel[o.status] || o.status)}</h3><p>${e(o.applicant_name)} · ${e(o.schedule_note || '일정 확인 대기')}</p>${o.status === 'awaiting_payment' && !o.schedule_note ? `<form data-schedule="${o.id}"><label>일정 안내<input name="scheduleNote" required maxlength="200"></label><button class="primary">일정 확인</button></form>` : ''}<p>결제 상태: 결제 연결 전</p></article>`).join('') || '<p>접수된 수강이 없습니다.</p>'}</section>`;
+  <section class="panel"><h2>수강 접수·일정 확인</h2>${academy.enrollments.map(o => `<article class="batch"><h3>${e(o.title)} · ${e(orderLabel[o.status] || o.status)}</h3><p>${e(o.applicant_name)} · ${e(o.schedule_note || '일정 확인 대기')}</p>${o.status === 'awaiting_payment' && !o.schedule_note ? `<form data-schedule="${o.id}"><label>일정 안내<input name="scheduleNote" required maxlength="200"></label><button class="primary">일정 확인</button></form>` : ''}${o.status === 'awaiting_payment' ? `<p><button type="button" data-cancel-enroll="${o.id}">접수 취소</button></p>` : ''}<p>결제 상태: 결제 연결 전 · 예약은 30분 후 자동 해제</p></article>`).join('') || '<p>접수된 수강이 없습니다.</p>'}</section>`;
   document.getElementById('productForm').onsubmit = async ev => {
     ev.preventDefault();
     const v = Object.fromEntries(new FormData(ev.target));
@@ -69,6 +69,20 @@ function render(spec, academy) {
       await api('/academy-api/', 'enrollments/' + form.dataset.schedule + '/schedule', {scheduleNote: v.scheduleNote});
       await refresh();
       status.textContent = '수강 일정을 확인했습니다. 결제대행사 연결 전입니다.';
+    } catch (err) { status.textContent = err.message; }
+  });
+  root.querySelectorAll('[data-cancel-order]').forEach(btn => btn.onclick = async () => {
+    try {
+      await api('/specialty-api/', 'orders/' + btn.dataset.cancelOrder + '/admin-cancel', {});
+      await refresh();
+      status.textContent = '주문을 취소하고 예약 수량을 반환했습니다.';
+    } catch (err) { status.textContent = err.message; }
+  });
+  root.querySelectorAll('[data-cancel-enroll]').forEach(btn => btn.onclick = async () => {
+    try {
+      await api('/academy-api/', 'enrollments/' + btn.dataset.cancelEnroll + '/admin-cancel', {});
+      await refresh();
+      status.textContent = '수강 접수를 취소하고 정원을 반환했습니다.';
     } catch (err) { status.textContent = err.message; }
   });
 }

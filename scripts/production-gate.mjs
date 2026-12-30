@@ -26,7 +26,7 @@ ok(html.includes('https://xn--2j1ba128v.store/'), '대표 주소가 없습니다
 ok(read('sitemap.xml').includes('<loc>https://xn--2j1ba128v.store/</loc>'), '공개 홈 사이트맵이 없습니다.');
 ok(robots.includes('Allow: /$') && robots.includes('Allow: /privacy.html') && robots.includes('Allow: /terms.html') && robots.includes('Allow: /brokerage.html') && robots.includes('Disallow: /') && robots.includes('Sitemap: https://xn--2j1ba128v.store/sitemap.xml'), '공개 홈·고지 허용·내부 경로 차단·사이트맵 설정이 필요합니다.');
 ok(!/for = "\/\*"[\s\S]*?X-Robots-Tag/.test(netlify), '전체 검색 차단 헤더가 남아 있습니다.');
-for (const path of ['operations.html', 'live.html', 'amart-ops.html', 'specialty-ops.html']) {
+for (const path of ['operations.html', 'live.html', 'amart-ops.html', 'specialty-ops.html', 'commerce-ops.html']) {
   ok(netlify.includes(`for = "/${path}"`) && /noindex/.test(read(path)), `${path}: 내부 화면 검색 차단이 필요합니다.`);
 }
 ok(html.includes('href="luxury/"') && html.includes('중고명품관') && html.includes('href="return-market/"') && html.includes('반품마켓') && html.includes('href="live-academy/"') && html.includes('라이브아카데미'), '중고명품관·반품마켓·라이브아카데미 메뉴가 없습니다.');

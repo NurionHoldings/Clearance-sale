@@ -17,7 +17,7 @@ export function orderSummaryHTML(order){
  <p>상품 금액 ${won(order.goodsWon)} · 배송비 ${fee?won(fee):'배차 후 확정'}</p>
  <p><strong>결제 예정 금액 ${won(quote)}</strong></p>
  <p>${esc(deliveryLabel(order.delivery))}</p>
- <p class="notice">결제대행사 연결 전입니다. 이 주문은 접수·재고 예약만 되었고 결제완료로 처리하지 않습니다.</p>
+ <p class="notice">결제대행사 연결 전입니다. 이 주문은 접수·재고 예약만 되었고 결제완료로 처리하지 않습니다. 결제 대기 예약은 30분 후 자동 해제됩니다.</p>
  ${order.lookupToken?`<p class="muted">조회 확인값 ${esc(order.lookupToken)}</p>`:''}
  </section>`;
 }

@@ -9,6 +9,7 @@ export function currentAccount() {
 
 export function accountLabel(row = account) {
   if (row.role === 'retail' && row.status === 'active') return (row.businessName || '소매 사업자') + ' · 도매가';
+  if (row.role === 'retail' && row.status === 'pending') return (row.businessName || '소매 사업자') + ' · 승인 대기';
   if (row.role === 'general') return '일반 회원 · 일반가';
   return '로그인';
 }
@@ -33,9 +34,11 @@ export function paintAccountLinks() {
   document.querySelectorAll('[data-price-banner]').forEach((el) => {
     el.textContent = account.priceKind === 'wholesale'
       ? '소매 사업자 로그인 · 도매수량과 도매가를 표시합니다.'
-      : account.role === 'general'
-        ? '일반 회원 로그인 · 일반가격을 표시합니다.'
-        : '일반 고객에게는 일반가격을 표시합니다. 소매 사업자로 로그인하면 도매수량과 도매가가 표시됩니다.';
+      : account.role === 'retail' && account.status === 'pending'
+        ? '사업자 승인 대기 중입니다. 승인 전에는 일반가격을 표시합니다.'
+        : account.role === 'general'
+          ? '일반 회원 로그인 · 일반가격을 표시합니다.'
+          : '일반 고객에게는 일반가격을 표시합니다. 소매 사업자로 로그인하면 도매수량과 도매가가 표시됩니다.';
   });
 }
 

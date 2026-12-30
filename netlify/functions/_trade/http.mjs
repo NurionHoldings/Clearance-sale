@@ -3,7 +3,7 @@ import {sessionCookie} from './service.mjs';
 
 const headers = {'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin'};
 
-export function tradeHTTP({service}) {
+export function tradeHTTP({service, getActor}) {
   return async (req) => {
     const json = (data, status = 200, extra = {}) => Response.json(data, {status, headers: {...headers, ...extra}});
     try {
@@ -18,6 +18,7 @@ export function tradeHTTP({service}) {
           const qr = await s.qrSvg(u.origin, u.searchParams.get('kind') || '', u.searchParams.get('vendor') || '');
           return new Response(qr.svg, {headers: {...headers, 'Content-Type': 'image/svg+xml; charset=utf-8'}});
         }
+        if (path[0] === 'admin' && path[1] === 'retailers' && path.length === 2) return json(await s.listRetail(await getActor()));
       }
       if (req.method !== 'POST') throw new OpsError('지원하지 않는 요청입니다.', 405);
       if (req.headers.get('origin') !== u.origin || req.headers.get('sec-fetch-site') === 'cross-site') throw new OpsError('같은 사이트에서 요청하세요.', 403);
@@ -41,6 +42,12 @@ export function tradeHTTP({service}) {
       if (path[0] === 'logout' && path.length === 1) {
         await s.logout(req);
         return json({account: {role: 'guest', status: 'guest', priceKind: 'general'}}, 200, {'Set-Cookie': sessionCookie('', req, true)});
+      }
+      if (path[0] === 'admin' && path[1] === 'retailers' && path[2] && path[3] === 'approve' && path.length === 4) {
+        return json(await s.approveRetail(await getActor(), path[2]));
+      }
+      if (path[0] === 'admin' && path[1] === 'retailers' && path[2] && path[3] === 'reject' && path.length === 4) {
+        return json(await s.rejectRetail(await getActor(), path[2]));
       }
       throw new OpsError('해당 기능을 찾을 수 없습니다.', 404);
     } catch (e) {

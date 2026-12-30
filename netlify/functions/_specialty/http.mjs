@@ -20,6 +20,7 @@ export function specialtyHTTP({service,getActor}){return async req=>{
   if(path[0]==='orders'&&path.length===1)return json(await s.placeOrder(v),201);
   if(path[0]==='orders'&&path[1]&&path[2]==='cancel'&&path.length===3)return json(await s.cancelOrder(path[1],v.token));
   const a=await getActor();
+  if(path[0]==='orders'&&path[1]&&path[2]==='admin-cancel'&&path.length===3)return json(await s.adminCancelOrder(a,path[1]));
   if(path[0]==='products'&&path.length===1)return json(await s.saveProduct(a,v),v.id?200:201);
   if(path[0]==='orders'&&path[1]&&path[2]==='delivery'&&path.length===3)return json(await s.assignDelivery(a,path[1],v));
   throw new OpsError('해당 기능을 찾을 수 없습니다.',404);

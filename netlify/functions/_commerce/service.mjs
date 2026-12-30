@@ -3,6 +3,7 @@ import {OpsError,id,text,uuid,integer} from '../_ops/domain.mjs';
 import {phone} from '../_amart/domain.mjs';
 import {listings,availableQty,liveListings} from '../../../js/catalog.mjs';
 import {orderTerms,publicListing} from '../../../js/trade-pricing.mjs';
+import {HOLD_INTERVAL_SQL,expireCatalogHolds} from '../_ops/hold.mjs';
 
 export function createCommerce(pool){
  const q=(c,s,p=[])=>c.query(s,p), one=async(c,s,p=[])=>(await q(c,s,p)).rows[0];
@@ -21,6 +22,7 @@ export function createCommerce(pool){
   return {listing,row,available:Math.max(0,row.qty_on_hand-row.qty_reserved)};
  }
  async function catalog(viewer=null){
+  await tx(async c=>{await expireCatalogHolds(c);});
   await ensureStock();
   const rows=(await q(pool,'SELECT * FROM catalog_stock')).rows;
   const map=Object.fromEntries(rows.map(r=>[r.listing_id,r]));
@@ -31,6 +33,7 @@ export function createCommerce(pool){
   const listingId=text(v.listingId,'상품',80);
   const recipient=text(v.recipientName,'받는 분',40), tel=phone(v.phone), address=text(v.address,'배송 주소',300);
   return tx(async c=>{
+   await expireCatalogHolds(c);
    const {listing,available}=await stockOf(listingId,c);
    const terms=orderTerms(listing,viewer,Number(v.qty));
    if(terms.error)throw new OpsError(terms.error);
@@ -39,7 +42,7 @@ export function createCommerce(pool){
    await q(c,'UPDATE catalog_stock SET qty_reserved=qty_reserved+$2 WHERE listing_id=$1',[listing.id,qty]);
    const goods=terms.price*qty, oid=id(), token=randomBytes(16).toString('hex');
    const buyerRole=viewer?.role==='retail'||viewer?.role==='general'?viewer.role:'guest';
-   await q(c,'INSERT INTO catalog_orders(id,lookup_token,listing_id,title,seller_of_record,channel,qty,unit_price,goods_won,delivery_fee_won,quote_won,recipient_name,phone,address,status,buyer_role,price_kind,buyer_account_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,0,$9,$10,$11,$12,\'awaiting_payment\',$13,$14,$15)',[oid,token,listing.id,listing.title,listing.sellerOfRecord,listing.channel,qty,terms.price,goods,recipient,tel,address,buyerRole,terms.priceKind,viewer?.id||null]);
+   await q(c,`INSERT INTO catalog_orders(id,lookup_token,listing_id,title,seller_of_record,channel,qty,unit_price,goods_won,delivery_fee_won,quote_won,recipient_name,phone,address,status,buyer_role,price_kind,buyer_account_id,expires_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,0,$9,$10,$11,$12,'awaiting_payment',$13,$14,$15,${HOLD_INTERVAL_SQL})`,[oid,token,listing.id,listing.title,listing.sellerOfRecord,listing.channel,qty,terms.price,goods,recipient,tel,address,buyerRole,terms.priceKind,viewer?.id||null]);
    await q(c,'INSERT INTO catalog_deliveries(id,order_id,status) VALUES($1,$2,\'awaiting_partner\')',[id(),oid]);
    return orderView(c,oid,token);
   });
@@ -48,23 +51,42 @@ export function createCommerce(pool){
   const o=await one(c,'SELECT * FROM catalog_orders WHERE id=$1',[uuid(oid)]);
   if(!o||(token&&o.lookup_token!==token))throw new OpsError('주문을 찾을 수 없습니다.',404);
   const d=await one(c,'SELECT status,partner_name FROM catalog_deliveries WHERE order_id=$1',[o.id]);
-  return {id:o.id,lookupToken:token||undefined,listingId:o.listing_id,title:o.title,sellerOfRecord:o.seller_of_record,channel:o.channel,qty:o.qty,unitPrice:o.unit_price,goodsWon:o.goods_won,deliveryFeeWon:o.delivery_fee_won,quoteWon:o.quote_won,recipientName:o.recipient_name,phone:o.phone,address:o.address,status:o.status,paymentState:o.payment_state,paymentConnected:false,paymentStep:'pre_payment',buyerRole:o.buyer_role,priceKind:o.price_kind,delivery:d,createdAt:o.created_at};
+  return {id:o.id,lookupToken:token||undefined,listingId:o.listing_id,title:o.title,sellerOfRecord:o.seller_of_record,channel:o.channel,qty:o.qty,unitPrice:o.unit_price,goodsWon:o.goods_won,deliveryFeeWon:o.delivery_fee_won,quoteWon:o.quote_won,recipientName:o.recipient_name,phone:o.phone,address:o.address,status:o.status,paymentState:o.payment_state,paymentConnected:false,paymentStep:'pre_payment',buyerRole:o.buyer_role,priceKind:o.price_kind,delivery:d,createdAt:o.created_at,expiresAt:o.expires_at};
  }
- async function getOrder(orderId,token){return orderView(pool,orderId,text(token,'조회 확인값',64));}
+ async function getOrder(orderId,token){
+  await tx(async c=>{await expireCatalogHolds(c);});
+  return orderView(pool,orderId,text(token,'조회 확인값',64));
+ }
+ async function releaseCatalogOrder(c,o){
+  await q(c,'UPDATE catalog_stock SET qty_reserved=GREATEST(0,qty_reserved-$2) WHERE listing_id=$1',[o.listing_id,o.qty]);
+  await q(c,'UPDATE catalog_orders SET status=\'cancelled\' WHERE id=$1',[o.id]);
+  await q(c,'UPDATE catalog_deliveries SET status=\'cancelled\' WHERE order_id=$1',[o.id]);
+ }
  async function cancelOrder(orderId,token){
   return tx(async c=>{
+   await expireCatalogHolds(c);
    const o=await one(c,'SELECT * FROM catalog_orders WHERE id=$1',[uuid(orderId)]);
    if(!o||o.lookup_token!==text(token,'조회 확인값',64))throw new OpsError('주문을 찾을 수 없습니다.',404);
    if(o.status!=='awaiting_payment')throw new OpsError('취소할 수 없는 주문입니다.',409);
-   await q(c,'UPDATE catalog_stock SET qty_reserved=qty_reserved-$2 WHERE listing_id=$1',[o.listing_id,o.qty]);
-   await q(c,'UPDATE catalog_orders SET status=\'cancelled\' WHERE id=$1',[o.id]);
-   await q(c,'UPDATE catalog_deliveries SET status=\'cancelled\' WHERE order_id=$1',[o.id]);
+   await releaseCatalogOrder(c,o);
    return orderView(c,o.id,token);
+  });
+ }
+ async function adminCancelOrder(a,orderId){
+  login(a);if(!a.admin)throw new OpsError('관리자만 주문을 취소할 수 있습니다.',403);
+  return tx(async c=>{
+   await expireCatalogHolds(c);
+   const o=await one(c,'SELECT * FROM catalog_orders WHERE id=$1',[uuid(orderId)]);
+   if(!o)throw new OpsError('주문을 찾을 수 없습니다.',404);
+   if(o.status!=='awaiting_payment')throw new OpsError('취소할 수 없는 주문입니다.',409);
+   await releaseCatalogOrder(c,o);
+   return orderView(c,o.id);
   });
  }
  async function assignDelivery(a,orderId,v){
   login(a);if(!a.admin)throw new OpsError('관리자만 배송업체를 연결할 수 있습니다.',403);
   return tx(async c=>{
+   await expireCatalogHolds(c);
    const o=await one(c,'SELECT * FROM catalog_orders WHERE id=$1',[uuid(orderId)]);
    if(!o)throw new OpsError('주문을 찾을 수 없습니다.',404);
    if(o.status!=='awaiting_payment')throw new OpsError('배송을 연결할 수 없는 주문입니다.',409);
@@ -76,8 +98,9 @@ export function createCommerce(pool){
  }
  async function account(a){
   login(a);if(!a.admin)throw new OpsError('관리자 권한이 필요합니다.',403);
+  await tx(async c=>{await expireCatalogHolds(c);});
   const orders=(await q(pool,'SELECT o.*, d.status AS delivery_status, d.partner_name FROM catalog_orders o JOIN catalog_deliveries d ON d.order_id=o.id ORDER BY o.created_at DESC LIMIT 200')).rows;
-  return {orders,paymentConnected:false};
+  return {orders,paymentConnected:false,holdMinutes:30};
  }
- return {catalog,placeOrder,getOrder,cancelOrder,assignDelivery,account,ensureStock};
+ return {catalog,placeOrder,getOrder,cancelOrder,adminCancelOrder,assignDelivery,account,ensureStock};
 }

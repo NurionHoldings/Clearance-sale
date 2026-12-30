@@ -2,6 +2,7 @@ import {randomBytes} from 'node:crypto';
 import {OpsError,id,text,uuid,integer} from '../_ops/domain.mjs';
 import {STORE_TYPES,DISTRICTS,coord,distanceM,phone,storeInput,productInput} from './domain.mjs';
 import {MAX_PRODUCTS_PER_VENDOR} from '../../../js/capacity.mjs';
+import {HOLD_INTERVAL_SQL,expireAmartHolds} from '../_ops/hold.mjs';
 
 export function createAmart(pool,{clock=()=>new Date()}={}){
  const q=(c,s,p=[])=>c.query(s,p), one=async(c,s,p=[])=>(await q(c,s,p)).rows[0];
@@ -14,6 +15,7 @@ export function createAmart(pool,{clock=()=>new Date()}={}){
  const publicProduct=p=>({id:p.id,storeId:p.store_id,title:p.title,unit:p.unit,middle:p.middle,minor:p.minor,price:p.price,stock:p.qty_on_hand-p.qty_reserved,storage:p.storage,origin:p.origin,sellerOfRecord:p.seller_name||p.store_name});
 
  async function readiness(){
+  await tx(async c=>{await expireAmartHolds(c);});
   const stores=Number((await one(pool,'SELECT count(*) AS n FROM amart_stores WHERE active=true')).n);
   const products=Number((await one(pool,'SELECT count(*) AS n FROM amart_products p JOIN amart_stores s ON s.id=p.store_id WHERE s.active=true AND p.active=true')).n);
   return {stores,products,paymentConnected:false,deliveryPartnerConnected:false,blockers:[
@@ -25,6 +27,7 @@ export function createAmart(pool,{clock=()=>new Date()}={}){
  }
 
  async function nearby({lat,lng,district}={}){
+  await tx(async c=>{await expireAmartHolds(c);});
   let origin;
   if(lat!=null&&lng!=null)origin=coord(lat,lng);
   else if(district&&DISTRICTS[district])origin=DISTRICTS[district];
@@ -37,6 +40,7 @@ export function createAmart(pool,{clock=()=>new Date()}={}){
  }
 
  async function storeCatalog(storeId,{middle,minor,q:query}={}){
+  await tx(async c=>{await expireAmartHolds(c);});
   const s=await one(pool,`SELECT s.*, m.data->>'name' AS seller_name FROM amart_stores s JOIN ops_merchants m ON m.id=s.merchant_id WHERE s.id=$1 AND s.active=true AND m.verified=true`,[uuid(storeId)]);
   if(!s)throw new OpsError('이용할 수 있는 매장이 없습니다.',404);
   const rows=(await q(pool,`SELECT p.*, $2 AS seller_name, $3 AS store_name FROM amart_products p WHERE p.store_id=$1 AND p.active=true ORDER BY p.title`,[s.id,s.seller_name,s.name])).rows
@@ -50,6 +54,7 @@ export function createAmart(pool,{clock=()=>new Date()}={}){
   if(!lines.length||lines.length>50)throw new OpsError('주문 상품을 확인하세요.');
   const recipient=text(v.recipientName,'받는 분',40), tel=phone(v.phone), address=text(v.address,'배달 주소',300);
   return tx(async c=>{
+   await expireAmartHolds(c);
    const s=await one(c,`SELECT s.* FROM amart_stores s JOIN ops_merchants m ON m.id=s.merchant_id WHERE s.id=$1 AND s.active=true AND m.verified=true`,[storeId]);
    if(!s)throw new OpsError('이용할 수 있는 매장이 없습니다.',404);
    const packed=[];
@@ -63,7 +68,7 @@ export function createAmart(pool,{clock=()=>new Date()}={}){
    for(const {p,qty} of packed)await q(c,'UPDATE amart_products SET qty_reserved=qty_reserved+$2,updated_at=now() WHERE id=$1',[p.id,qty]);
    const goods=packed.reduce((n,{p,qty})=>n+p.price*qty,0);
    const oid=id(), token=randomBytes(16).toString('hex'), did=id();
-   await q(c,'INSERT INTO amart_orders(id,store_id,lookup_token,recipient_name,phone,address,goods_won,delivery_fee_won,quote_won,status) VALUES($1,$2,$3,$4,$5,$6,$7,0,$7,\'awaiting_payment\')',[oid,s.id,token,recipient,tel,address,goods]);
+   await q(c,`INSERT INTO amart_orders(id,store_id,lookup_token,recipient_name,phone,address,goods_won,delivery_fee_won,quote_won,status,expires_at) VALUES($1,$2,$3,$4,$5,$6,$7,0,$7,'awaiting_payment',${HOLD_INTERVAL_SQL})`,[oid,s.id,token,recipient,tel,address,goods]);
    for(const {p,qty} of packed)await q(c,'INSERT INTO amart_order_lines(order_id,product_id,title,unit,unit_price,qty) VALUES($1,$2,$3,$4,$5,$6)',[oid,p.id,p.title,p.unit,p.price,qty]);
    await q(c,'INSERT INTO amart_deliveries(id,order_id,status) VALUES($1,$2,\'awaiting_partner\')',[did,oid]);
    return orderView(c,oid,token);
@@ -75,21 +80,42 @@ export function createAmart(pool,{clock=()=>new Date()}={}){
   if(!o||(token&&o.lookup_token!==token))throw new OpsError('주문을 찾을 수 없습니다.',404);
   const lines=(await q(c,'SELECT product_id,title,unit,unit_price,qty FROM amart_order_lines WHERE order_id=$1',[o.id])).rows;
   const d=await one(c,'SELECT status,partner_name FROM amart_deliveries WHERE order_id=$1',[o.id]);
-  return {id:o.id,lookupToken:token||undefined,storeId:o.store_id,storeName:o.store_name,recipientName:o.recipient_name,phone:o.phone,address:o.address,goodsWon:o.goods_won,deliveryFeeWon:o.delivery_fee_won||0,quoteWon:o.quote_won||o.goods_won,status:o.status,paymentState:o.payment_state,paymentConnected:false,paymentStep:'pre_payment',delivery:d,lines,createdAt:o.created_at};
+  return {id:o.id,lookupToken:token||undefined,storeId:o.store_id,storeName:o.store_name,recipientName:o.recipient_name,phone:o.phone,address:o.address,goodsWon:o.goods_won,deliveryFeeWon:o.delivery_fee_won||0,quoteWon:o.quote_won||o.goods_won,status:o.status,paymentState:o.payment_state,paymentConnected:false,paymentStep:'pre_payment',delivery:d,lines,createdAt:o.created_at,expiresAt:o.expires_at};
  }
 
- async function getOrder(orderId,token){return orderView(pool,orderId,text(token,'조회 확인값',64));}
+ async function getOrder(orderId,token){
+  await tx(async c=>{await expireAmartHolds(c);});
+  return orderView(pool,orderId,text(token,'조회 확인값',64));
+ }
+
+ async function releaseAmartOrder(c,o){
+  const lines=(await q(c,'SELECT product_id,qty FROM amart_order_lines WHERE order_id=$1',[o.id])).rows;
+  for(const line of lines)await q(c,'UPDATE amart_products SET qty_reserved=GREATEST(0,qty_reserved-$2),updated_at=now() WHERE id=$1',[line.product_id,line.qty]);
+  await q(c,'UPDATE amart_orders SET status=\'cancelled\' WHERE id=$1',[o.id]);
+  await q(c,'UPDATE amart_deliveries SET status=\'cancelled\' WHERE order_id=$1',[o.id]);
+ }
 
  async function cancelOrder(orderId,token){
   return tx(async c=>{
+   await expireAmartHolds(c);
    const o=await one(c,'SELECT * FROM amart_orders WHERE id=$1',[uuid(orderId)]);
    if(!o||o.lookup_token!==text(token,'조회 확인값',64))throw new OpsError('주문을 찾을 수 없습니다.',404);
    if(o.status!=='awaiting_payment')throw new OpsError('취소할 수 없는 주문입니다.',409);
-   const lines=(await q(c,'SELECT product_id,qty FROM amart_order_lines WHERE order_id=$1',[o.id])).rows;
-   for(const line of lines)await q(c,'UPDATE amart_products SET qty_reserved=qty_reserved-$2,updated_at=now() WHERE id=$1',[line.product_id,line.qty]);
-   await q(c,'UPDATE amart_orders SET status=\'cancelled\' WHERE id=$1',[o.id]);
-   await q(c,'UPDATE amart_deliveries SET status=\'cancelled\' WHERE order_id=$1',[o.id]);
+   await releaseAmartOrder(c,o);
    return orderView(c,o.id,token);
+  });
+ }
+
+ async function adminCancelOrder(a,orderId){
+  login(a);
+  return tx(async c=>{
+   await expireAmartHolds(c);
+   const o=await one(c,'SELECT o.*, m.owner_id FROM amart_orders o JOIN amart_stores s ON s.id=o.store_id JOIN ops_merchants m ON m.id=s.merchant_id WHERE o.id=$1',[uuid(orderId)]);
+   if(!o)throw new OpsError('주문을 찾을 수 없습니다.',404);
+   if(!a.admin&&o.owner_id!==a.id)throw new OpsError('본인 매장 주문만 취소할 수 있습니다.',403);
+   if(o.status!=='awaiting_payment')throw new OpsError('취소할 수 없는 주문입니다.',409);
+   await releaseAmartOrder(c,o);
+   return orderView(c,o.id);
   });
  }
 
@@ -142,16 +168,18 @@ export function createAmart(pool,{clock=()=>new Date()}={}){
 
  async function account(a){
   login(a);
+  await tx(async c=>{await expireAmartHolds(c);});
   const stores=(await q(pool,a.admin?'SELECT s.*, m.data->>\'name\' AS merchant_name FROM amart_stores s JOIN ops_merchants m ON m.id=s.merchant_id ORDER BY s.created_at':'SELECT s.*, m.data->>\'name\' AS merchant_name FROM amart_stores s JOIN ops_merchants m ON m.id=s.merchant_id WHERE m.owner_id=$1 ORDER BY s.created_at',a.admin?[]:[a.id])).rows;
   const ids=stores.map(s=>s.id);
   const products=ids.length?(await q(pool,'SELECT * FROM amart_products WHERE store_id=ANY($1::uuid[]) ORDER BY title',[ids])).rows:[];
-  const orders=ids.length?(await q(pool,'SELECT o.id,o.store_id,o.recipient_name,o.phone,o.address,o.goods_won,o.delivery_fee_won,o.quote_won,o.status,o.payment_state,o.created_at,d.status AS delivery_status,d.partner_name FROM amart_orders o JOIN amart_deliveries d ON d.order_id=o.id WHERE o.store_id=ANY($1::uuid[]) ORDER BY o.created_at DESC LIMIT 200',[ids])).rows:[];
-  return {actor:a,stores,products,orders,paymentConnected:false,deliveryPartnerConnected:false};
+  const orders=ids.length?(await q(pool,'SELECT o.id,o.store_id,o.recipient_name,o.phone,o.address,o.goods_won,o.delivery_fee_won,o.quote_won,o.status,o.payment_state,o.created_at,o.expires_at,d.status AS delivery_status,d.partner_name FROM amart_orders o JOIN amart_deliveries d ON d.order_id=o.id WHERE o.store_id=ANY($1::uuid[]) ORDER BY o.created_at DESC LIMIT 200',[ids])).rows:[];
+  return {actor:a,stores,products,orders,paymentConnected:false,deliveryPartnerConnected:false,holdMinutes:30};
  }
 
  async function assignDelivery(a,orderId,v){
   login(a);
   return tx(async c=>{
+   await expireAmartHolds(c);
    const o=await one(c,'SELECT o.*, s.merchant_id, m.owner_id FROM amart_orders o JOIN amart_stores s ON s.id=o.store_id JOIN ops_merchants m ON m.id=s.merchant_id WHERE o.id=$1',[uuid(orderId)]);
    if(!o)throw new OpsError('주문을 찾을 수 없습니다.',404);
    if(!a.admin&&o.owner_id!==a.id)throw new OpsError('본인 매장 주문만 배송 연결할 수 있습니다.',403);
@@ -164,5 +192,5 @@ export function createAmart(pool,{clock=()=>new Date()}={}){
   });
  }
 
- return {readiness,nearby,storeCatalog,placeOrder,getOrder,cancelOrder,saveStore,setStoreActive,saveProduct,account,assignDelivery};
+ return {readiness,nearby,storeCatalog,placeOrder,getOrder,cancelOrder,adminCancelOrder,saveStore,setStoreActive,saveProduct,account,assignDelivery};
 }
